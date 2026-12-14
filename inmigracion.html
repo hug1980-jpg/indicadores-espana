@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inmigración · Indicadores oficiales de España</title>
+  <meta name="description" content="Población extranjera residente en España y afiliados extranjeros a la Seguridad Social. Datos oficiales del INE y de la Seguridad Social.">
+  <link rel="stylesheet" href="css/estilo.css?v=a8a13818">
+  <script src="vendor/chart-4.6.3.umd.min.js?v=aa7281a4" defer></script>
+  <script src="js/comun.js?v=74a72d39" defer></script>
+  <script src="js/inmigracion.js?v=fc354486" defer></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="index.html">Indicadores oficiales de España</a>
+      <nav aria-label="Apartados">
+        <ul class="menu">
+          <li><a href="inmigracion.html" aria-current="page">Inmigración</a></li>
+          <li><span>Empleo <small>(próximamente)</small></span></li>
+          <li><span>Delincuencia <small>(próximamente)</small></span></li>
+          <li><a href="ipc.html">IPC</a></li>
+          <li><span>PIB <small>(próximamente)</small></span></li>
+          <li><span>Vivienda <small>(próximamente)</small></span></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <h1>Inmigración</h1>
+    <p class="entradilla">
+      Cuántas personas de nacionalidad extranjera viven en España y cuántas están afiliadas
+      a la Seguridad Social, en el conjunto del país.
+    </p>
+
+    <section class="tarjeta" aria-label="Últimos datos">
+      <div class="destacado" id="destacado">Cargando datos…</div>
+    </section>
+
+    <section class="tarjeta explicacion">
+      <h2>Padrón y afiliación no miden lo mismo</h2>
+      <div class="dos-columnas">
+        <div>
+          <h3>Residentes (padrón)</h3>
+          <p>
+            La cifra de residentes procede de la <strong>Estadística Continua de Población</strong> del INE,
+            que se elabora a partir del <strong>padrón municipal</strong>. Cuenta a todas las personas de
+            nacionalidad extranjera que viven en España, trabajen o no: niños, estudiantes, jubilados,
+            personas en paro y también personas en situación administrativa irregular, que pueden
+            empadronarse.
+          </p>
+        </div>
+        <div>
+          <h3>Afiliados (Seguridad Social)</h3>
+          <p>
+            La afiliación cuenta solo a quienes <strong>trabajan dados de alta</strong> en la Seguridad Social.
+            Es una media de las afiliaciones de cada día del mes, y cuenta <strong>afiliaciones, no personas</strong>:
+            quien tiene dos empleos a la vez cuenta dos veces.
+          </p>
+        </div>
+      </div>
+      <p>
+        Por eso las dos cifras <strong>no se pueden dividir entre sí</strong> para sacar «qué parte de los
+        extranjeros trabaja»: miden colectivos distintos y de forma distinta. Ambas cuentan la
+        <strong>nacionalidad</strong>, no el lugar de nacimiento: una persona nacida fuera que tiene la
+        nacionalidad española figura como española.
+      </p>
+      <h3>El desfase del padrón</h3>
+      <p>
+        El padrón no se actualiza al instante. Mucha gente se empadrona un tiempo después de llegar y,
+        sobre todo, quien se marcha de España a menudo no se da de baja; esas personas solo desaparecen
+        del padrón cuando el ayuntamiento lo comprueba (por ejemplo, con las bajas por caducidad de los
+        extranjeros no comunitarios sin residencia permanente, que deben renovar su inscripción cada dos años).
+        Por eso el INE publica primero datos <span class="etiqueta provisional">Provisional</span>
+        de cada trimestre y los revisa después: los datos definitivos a 1 de enero llegan casi un año más tarde.
+        La afiliación, en cambio, se conoce casi al momento, y la Seguridad Social publica el detalle por
+        nacionalidad unas semanas después de acabar cada mes.
+      </p>
+    </section>
+
+    <section class="tarjeta">
+      <div class="cabecera-grafica">
+        <h2>Evolución</h2>
+        <div class="rangos" id="rangos-evolucion" role="group" aria-label="Periodo de la gráfica"></div>
+      </div>
+      <div class="lienzo">
+        <canvas id="grafica-evolucion" role="img" aria-label="Gráfica de la evolución de residentes y afiliados extranjeros"></canvas>
+      </div>
+      <dl class="fuente" id="fuente-evolucion"></dl>
+      <p class="nota">
+        Residentes: un dato a día 1 de cada trimestre (cada semestre hasta 2021); cada punto es un dato
+        publicado por el INE y los puntos huecos con tramo discontinuo son provisionales.
+        Afiliados: media de cada mes.
+      </p>
+      <p class="nota" id="nota-afiliados-2022" hidden>
+        La serie de afiliados extranjeros empieza en enero de 2022: es el primer año que la Seguridad Social
+        ofrece en sus ficheros anuales descargables.
+      </p>
+    </section>
+
+    <section class="tarjeta">
+      <h2 id="titulo-nac-residentes">Residentes extranjeros por nacionalidad</h2>
+      <p class="nota nota-arriba">
+        Las 10 nacionalidades con más residentes, ordenadas de mayor a menor, y el resto agrupado en
+        «Otras nacionalidades». El porcentaje es sobre el total de residentes extranjeros. El INE publica el
+        detalle por nacionalidad solo con datos definitivos, por eso su fecha es anterior a la del total.
+      </p>
+      <div class="lienzo" id="contenedor-nac-residentes">
+        <canvas id="grafica-nac-residentes" role="img" aria-label="Gráfica de barras de residentes extranjeros por nacionalidad"></canvas>
+      </div>
+      <dl class="fuente" id="fuente-nac-residentes"></dl>
+    </section>
+
+    <section class="tarjeta">
+      <h2 id="titulo-nac-afiliados">Afiliados extranjeros por nacionalidad</h2>
+      <p class="nota nota-arriba">
+        Las 10 nacionalidades con más afiliados, ordenadas de mayor a menor, y el resto agrupado en
+        «Otras nacionalidades» (incluye apátridas y afiliados sin nacionalidad registrada).
+        El porcentaje es sobre el total de afiliados extranjeros.
+      </p>
+      <div class="lienzo" id="contenedor-nac-afiliados">
+        <canvas id="grafica-nac-afiliados" role="img" aria-label="Gráfica de barras de afiliados extranjeros por nacionalidad"></canvas>
+      </div>
+      <dl class="fuente" id="fuente-nac-afiliados"></dl>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Afiliados: últimos 24 meses</h2>
+      <div class="tabla-scroll">
+        <table id="tabla-afiliados">
+          <thead>
+            <tr>
+              <th scope="col">Mes (media)</th>
+              <th scope="col" class="num"><span class="solo-ancho">Afiliados extranjeros</span><span class="solo-estrecho">Extranjeros</span></th>
+              <th scope="col" class="num"><span class="solo-ancho">Total de afiliados</span><span class="solo-estrecho">Total</span></th>
+              <th scope="col" class="num"><span class="solo-ancho">% extranjeros</span><span class="solo-estrecho">%</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Residentes: últimos 8 trimestres</h2>
+      <div class="tabla-scroll">
+        <table id="tabla-residentes">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col" class="num"><span class="solo-ancho">Extranjeros residentes</span><span class="solo-estrecho">Extranjeros</span></th>
+              <th scope="col" class="num"><span class="solo-ancho">Población total</span><span class="solo-estrecho">Total</span></th>
+              <th scope="col" class="num"><span class="solo-ancho">% extranjeros</span><span class="solo-estrecho">%</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota">
+        Descargar los datos completos (JSON):
+        <a href="data/inmigracion_residentes.json">residentes</a> ·
+        <a href="data/inmigracion_residentes_nacionalidades.json">residentes por nacionalidad</a> ·
+        <a href="data/inmigracion_afiliados.json">afiliados</a>
+      </p>
+      <p class="nota">
+        Los porcentajes y el grupo «Otras nacionalidades» son cálculos de esta web a partir de las
+        cifras oficiales (división y resta), no datos publicados como tales.
+      </p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      Datos oficiales descargados automáticamente de sus fuentes. Esta web no elabora estimaciones propias.
+    </div>
+  </footer>
+</body>
+</html>

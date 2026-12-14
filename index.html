@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Indicadores oficiales de España</title>
   <meta name="description" content="Indicadores de España con datos oficiales actualizados automáticamente: inmigración, empleo, delincuencia, IPC, PIB y vivienda.">
-  <link rel="stylesheet" href="css/estilo.css?v=02e378ab">
+  <link rel="stylesheet" href="css/estilo.css?v=a8a13818">
 </head>
 <body>
   <header class="cabecera">
@@ -13,7 +13,7 @@
       <a class="marca" href="index.html">Indicadores oficiales de España</a>
       <nav aria-label="Apartados">
         <ul class="menu">
-          <li><span>Inmigración <small>(próximamente)</small></span></li>
+          <li><a href="inmigracion.html">Inmigración</a></li>
           <li><span>Empleo <small>(próximamente)</small></span></li>
           <li><span>Delincuencia <small>(próximamente)</small></span></li>
           <li><a href="ipc.html">IPC</a></li>
@@ -32,7 +32,12 @@
     </p>
 
     <div class="rejilla">
-      <div class="apartado pendiente"><h2>Inmigración</h2><p>Próximamente</p></div>
+      <a class="apartado" href="inmigracion.html">
+        <h2>Inmigración</h2>
+        <p>Extranjeros residentes (INE) y afiliados a la Seguridad Social</p>
+        <div class="cifra" data-json="data/inmigracion_residentes.json" data-etiqueta="residentes"></div>
+        <div class="cifra" data-json="data/inmigracion_afiliados.json" data-etiqueta="afiliados"></div>
+      </a>
       <div class="apartado pendiente"><h2>Empleo</h2><p>Próximamente</p></div>
       <div class="apartado pendiente"><h2>Delincuencia</h2><p>Próximamente</p></div>
       <a class="apartado" href="ipc.html" id="tarjeta-ipc">
@@ -59,11 +64,18 @@
         const json = await (await fetch(caja.dataset.json, { cache: "no-cache" })).json();
         const p = json.datos[json.datos.length - 1];
         const [a, m] = p.fecha.split("-");
-        const valor = p.valor.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-        const estado = p.estado !== "Definitivo" ? ` · ${p.estado.toLowerCase()}` : "";
-        caja.textContent = `${valor} ${json.unidad}`;
+        let valor;
+        if (json.unidad === "personas") {
+          // Personas: en millones con dos decimales ("7,52 mill.")
+          valor = (p.valor / 1e6).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " mill.";
+        } else {
+          valor = p.valor.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " " + json.unidad;
+        }
+        const fecha = json.tipo_fecha === "dia_1" ? `1 ${MESES[Number(m) - 1]} ${a}` : `${MESES[Number(m) - 1]} ${a}`;
+        const estado = p.estado && p.estado !== "Definitivo" ? ` · ${p.estado.toLowerCase()}` : "";
+        caja.textContent = valor;
         const detalle = document.createElement("p");
-        detalle.textContent = `${MESES[Number(m) - 1]} ${a}${estado}`;
+        detalle.textContent = `${caja.dataset.etiqueta ? caja.dataset.etiqueta + " · " : ""}${fecha}${estado}`;
         caja.after(detalle);
       } catch (error) {
         console.error(error);

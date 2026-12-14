@@ -13,6 +13,7 @@
   --serie-1: #257de0;
   --serie-2: #f47230;
   --serie-3: #00b894;
+  --neutro: #9a9a96;
   --aviso-fondo: #fff6e0;
   --aviso-borde: #f2c14e;
   --ancho: 1040px;
@@ -33,6 +34,7 @@
     --serie-1: #338ced;
     --serie-2: #e76624;
     --serie-3: #00a888;
+    --neutro: #6f6f6c;
     --aviso-fondo: #2b2414;
     --aviso-borde: #8a6a1c;
   }
@@ -119,5 +121,22 @@ a.apartado:hover { border-color: var(--acento); }
 .apartado.pendiente { opacity: 0.6; }
 
 .error { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); border-radius: 8px; padding: 12px 14px; }
+
+/* Textos alternativos según el ancho de pantalla */
+.solo-estrecho { display: none; }
+@media (max-width: 560px) {
+  .solo-ancho { display: none; }
+  .solo-estrecho { display: inline; }
+  table { font-size: 0.82rem; }
+  th, td { padding: 6px 5px; }
+  td:first-child { white-space: nowrap; }
+  td .etiqueta { font-size: 0.68rem; padding: 0 5px; }
+}
+
+/* Recuadro explicativo */
+.explicacion p { max-width: 75ch; margin: 0 0 12px; }
+.explicacion h3 { font-size: 1rem; margin: 16px 0 6px; }
+.dos-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; }
+.dos-columnas h3 { margin-top: 4px; }
 
 .pie { border-top: 1px solid var(--borde); color: var(--texto-2); font-size: 0.85rem; padding-block: 18px; }

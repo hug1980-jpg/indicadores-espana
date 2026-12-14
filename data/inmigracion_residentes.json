@@ -1,0 +1,399 @@
+{
+ "indicador": "Población extranjera residente",
+ "descripcion": "Personas de nacionalidad extranjera que residen en España, según la Estadística Continua de Población del INE (elaborada a partir del padrón municipal). Incluye también la población total residente.",
+ "unidad": "personas",
+ "frecuencia": "trimestral (semestral hasta 2021)",
+ "tipo_fecha": "dia_1",
+ "fuente": {
+  "organismo": "INE (Instituto Nacional de Estadística)",
+  "operacion": "Estadística Continua de Población (ECP)",
+  "tabla": "59585",
+  "series": {
+   "extranjeros": "ECP701",
+   "total": "ECP4961"
+  },
+  "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=59585",
+  "url_api": [
+   "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/ECP701?nult=1000&tip=A",
+   "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/ECP4961?nult=1000&tip=A"
+  ]
+ },
+ "fecha_ultimo_dato": "2026-10",
+ "estado_ultimo_dato": "Provisional",
+ "fecha_publicacion": "2026-11-12",
+ "ultima_actualizacion": "2026-12-14T09:48:46Z",
+ "datos": [
+  {
+   "fecha": "2002-01",
+   "valor": 1737972,
+   "total": 41035271,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2002-07",
+   "valor": 2058879,
+   "total": 41423520,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2003-01",
+   "valor": 2362027,
+   "total": 41827836,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2003-07",
+   "valor": 2647431,
+   "total": 42196231,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2004-01",
+   "valor": 2900788,
+   "total": 42547454,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2004-07",
+   "valor": 3111401,
+   "total": 42859172,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2005-01",
+   "valor": 3430204,
+   "total": 43296335,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2005-07",
+   "valor": 3712043,
+   "total": 43662613,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2006-01",
+   "valor": 3930916,
+   "total": 44009969,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2006-07",
+   "valor": 4158912,
+   "total": 44360521,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2007-01",
+   "valor": 4449434,
+   "total": 44784659,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2007-07",
+   "valor": 4790606,
+   "total": 45236004,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2008-01",
+   "valor": 5086295,
+   "total": 45668938,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2008-07",
+   "valor": 5265454,
+   "total": 45983169,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2009-01",
+   "valor": 5386659,
+   "total": 46239271,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2009-07",
+   "valor": 5430184,
+   "total": 46367550,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2010-01",
+   "valor": 5402579,
+   "total": 46486621,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2010-07",
+   "valor": 5353781,
+   "total": 46562483,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2011-01",
+   "valor": 5312440,
+   "total": 46667175,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2011-07",
+   "valor": 5269458,
+   "total": 46736257,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2012-01",
+   "valor": 5236030,
+   "total": 46818216,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2012-07",
+   "valor": 5136681,
+   "total": 46749303,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2013-01",
+   "valor": 5064584,
+   "total": 46712650,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2013-07",
+   "valor": 4862690,
+   "total": 46581124,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2014-01",
+   "valor": 4676352,
+   "total": 46495744,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2014-07",
+   "valor": 4521382,
+   "total": 46433050,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2015-01",
+   "valor": 4453985,
+   "total": 46425722,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2015-07",
+   "valor": 4414367,
+   "total": 46384379,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2016-01",
+   "valor": 4419334,
+   "total": 46418884,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2016-07",
+   "valor": 4385813,
+   "total": 46427100,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2017-01",
+   "valor": 4417653,
+   "total": 46497393,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2017-07",
+   "valor": 4450798,
+   "total": 46510461,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2018-01",
+   "valor": 4577322,
+   "total": 46645070,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2018-07",
+   "valor": 4672952,
+   "total": 46715383,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2019-01",
+   "valor": 4850762,
+   "total": 46918951,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2019-07",
+   "valor": 5033641,
+   "total": 47087778,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2020-01",
+   "valor": 5241278,
+   "total": 47318050,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2020-07",
+   "valor": 5345182,
+   "total": 47344852,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2021-01",
+   "valor": 5402702,
+   "total": 47400798,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2021-04",
+   "valor": 5386118,
+   "total": 47356065,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2021-07",
+   "valor": 5368715,
+   "total": 47346836,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2021-10",
+   "valor": 5435767,
+   "total": 47424595,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2022-01",
+   "valor": 5509046,
+   "total": 47486727,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2022-04",
+   "valor": 5631303,
+   "total": 47609145,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2022-07",
+   "valor": 5787013,
+   "total": 47781354,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2022-10",
+   "valor": 5940803,
+   "total": 47940295,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2023-01",
+   "valor": 6089620,
+   "total": 48085361,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2023-04",
+   "valor": 6211847,
+   "total": 48205962,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2023-07",
+   "valor": 6285562,
+   "total": 48320520,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2023-10",
+   "valor": 6400849,
+   "total": 48486865,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2024-01",
+   "valor": 6502282,
+   "total": 48619695,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2024-04",
+   "valor": 6569384,
+   "total": 48701130,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2024-07",
+   "valor": 6652751,
+   "total": 48821936,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2024-10",
+   "valor": 6794213,
+   "total": 48999880,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2025-01",
+   "valor": 6911971,
+   "total": 49128297,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2025-04",
+   "valor": 7003392,
+   "total": 49236247,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2025-07",
+   "valor": 7078958,
+   "total": 49358208,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2025-10",
+   "valor": 7205340,
+   "total": 49521224,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2026-01",
+   "valor": 7278134,
+   "total": 49618622,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2026-04",
+   "valor": 7351252,
+   "total": 49698699,
+   "estado": "Provisional"
+  },
+  {
+   "fecha": "2026-07",
+   "valor": 7431354,
+   "total": 49805419,
+   "estado": "Provisional"
+  },
+  {
+   "fecha": "2026-10",
+   "valor": 7518237,
+   "total": 49935642,
+   "estado": "Provisional"
+  }
+ ]
+}

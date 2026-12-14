@@ -23,7 +23,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
@@ -32,6 +32,11 @@ jobs:
         id: ipc
         continue-on-error: true   # si falla, seguimos para guardar el registro de errores
         run: python3 scripts/descargar_ipc.py
+
+      - name: Descargar Inmigración (INE y Seguridad Social)
+        id: inmigracion
+        continue-on-error: true
+        run: python3 scripts/descargar_inmigracion.py
 
       - name: Guardar cambios (datos nuevos o registro de errores)
         run: |
@@ -46,7 +51,9 @@ jobs:
           fi
 
       - name: Avisar si alguna descarga ha fallado
-        if: steps.ipc.outcome == 'failure'
+        if: steps.ipc.outcome == 'failure' || steps.inmigracion.outcome == 'failure'
         run: |
-          echo "::error::Ha fallado la descarga del IPC. Se ha conservado el último JSON válido. Revisa data/errores.log."
+          if [ "${{ steps.ipc.outcome }}" = "failure" ]; then echo "::error::Ha fallado la descarga del IPC."; fi
+          if [ "${{ steps.inmigracion.outcome }}" = "failure" ]; then echo "::error::Ha fallado la descarga de Inmigración."; fi
+          echo "Se ha conservado el último JSON válido de lo que haya fallado. Revisa data/errores.log."
           exit 1

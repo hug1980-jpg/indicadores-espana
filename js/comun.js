@@ -26,6 +26,24 @@
   function numero(valor) {
     return formatoNumero.format(valor);
   }
+  const formatoEntero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0, useGrouping: "always" });
+  const formatoDosDecimales = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // 7518237 -> "7.518.237"
+  function entero(valor) {
+    return formatoEntero.format(valor);
+  }
+  // 7518237 -> "7,52 millones"
+  function millones(valor) {
+    return `${formatoDosDecimales.format(valor / 1e6)} millones`;
+  }
+  // Eje de personas: 7500000 -> "7,5 mill."
+  function tickMillones(v) {
+    return `${formatoNumero.format(v / 1e6).replace(/,0$/, "")} mill.`;
+  }
+  // Porcentaje con un decimal: 15.06 -> "15,1 %"
+  function porcentaje(valor) {
+    return `${formatoNumero.format(valor)}\u00a0%`; // espacio que no se parte: "15,1 %" siempre en una línea
+  }
   function valorConUnidad(valor, unidad) {
     return `${formatoNumero.format(valor)} ${unidad}`;
   }
@@ -192,7 +210,7 @@
     const porFecha = new Map(puntos.map((p) => [p.fecha, p]));
     return fechas.map((f) => porFecha.get(f) || null);
   }
-  function datasetLinea({ etiqueta, puntos, colorVar, unidad }) {
+  function datasetLinea({ etiqueta, puntos, colorVar, unidad, formato }) {
     const serie = color(colorVar);
     const superficie = color("--superficie");
     let ultimo = -1;
@@ -201,6 +219,7 @@
       label: etiqueta,
       etiquetaFinal: etiqueta,
       unidad,
+      formato,
       puntos,
       data: puntos.map((p) => (p ? p.valor : null)),
       borderColor: serie,
@@ -226,7 +245,7 @@
   }
 
   // Opciones comunes de una gráfica de líneas temporal en porcentaje.
-  function opcionesLinea(fechas, { leyenda = true, margenDerecho = 0 } = {}) {
+  function opcionesLinea(fechas, { leyenda = true, margenDerecho = 0, tickY = tickPorcentaje } = {}) {
     return {
       responsive: true,
       maintainAspectRatio: false,
@@ -245,7 +264,8 @@
             label: (item) => {
               const p = item.dataset.puntos[item.dataIndex];
               if (!p) return null;
-              const texto = `${item.dataset.label}: ${valorConUnidad(p.valor, item.dataset.unidad)}`;
+              const valor = item.dataset.formato ? item.dataset.formato(p.valor) : valorConUnidad(p.valor, item.dataset.unidad);
+              const texto = `${item.dataset.label}: ${valor}`;
               return esNoDefinitivo(p.estado) ? `${texto} (${p.estado.toLowerCase()})` : texto;
             },
           },
@@ -263,7 +283,7 @@
             // La línea del 0 % se ve un poco más marcada que el resto.
             color: (ctx) => (ctx.tick && ctx.tick.value === 0 ? color("--eje-cero") : color("--rejilla")),
           },
-          ticks: { color: color("--texto-2"), callback: tickPorcentaje },
+          ticks: { color: color("--texto-2"), callback: tickY },
         },
       },
     };
@@ -288,7 +308,7 @@
   }
 
   window.Indicadores = {
-    mesLargo, conMayuscula, numero, valorConUnidad, valorConEstado, fechaCorta,
+    mesLargo, conMayuscula, numero, entero, millones, tickMillones, porcentaje, valorConUnidad, valorConEstado, fechaCorta,
     esNoDefinitivo, etiquetaEstado, color, cargarJSON, mostrarError,
     pintarFuente, enlace, masReciente, pintarRangos,
     lineaGuia, etiquetasFinales, tickPorcentaje,

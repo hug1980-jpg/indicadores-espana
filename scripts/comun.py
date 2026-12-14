@@ -38,8 +38,8 @@ def ahora_utc():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def descargar_json(url, intentos=3, espera=10, timeout=60):
-    """Descarga una URL y devuelve su contenido JSON.
+def descargar_bytes(url, intentos=3, espera=10, timeout=120):
+    """Descarga una URL y devuelve su contenido tal cual (bytes).
 
     Si falla (red caída, servidor ocupado...), lo reintenta varias veces
     esperando un poco entre intentos antes de rendirse.
@@ -49,16 +49,29 @@ def descargar_json(url, intentos=3, espera=10, timeout=60):
         try:
             peticion = urllib.request.Request(url, headers={"User-Agent": AGENTE})
             with urllib.request.urlopen(peticion, timeout=timeout) as respuesta:
-                texto = respuesta.read().decode("utf-8")
-            if not texto.strip():
+                contenido = respuesta.read()
+            if not contenido.strip():
                 raise ErrorDeDatos("la fuente devolvió una respuesta vacía")
-            return json.loads(texto)
+            return contenido
         except Exception as error:  # noqa: BLE001 - queremos reintentar cualquier fallo
             ultimo_error = error
             print(f"  Intento {intento}/{intentos} fallido: {error}", file=sys.stderr)
             if intento < intentos:
                 time.sleep(espera)
     raise ErrorDeDatos(f"no se pudo descargar {url}: {ultimo_error}")
+
+
+def descargar_texto(url, **opciones):
+    """Descarga una URL y devuelve su contenido como texto."""
+    return descargar_bytes(url, **opciones).decode("utf-8", errors="replace")
+
+
+def descargar_json(url, **opciones):
+    """Descarga una URL y devuelve su contenido JSON."""
+    try:
+        return json.loads(descargar_texto(url, **opciones))
+    except json.JSONDecodeError as error:
+        raise ErrorDeDatos(f"la respuesta de {url} no es JSON válido: {error}") from error
 
 
 def leer_json(ruta):
@@ -70,18 +83,22 @@ def leer_json(ruta):
         return None
 
 
-def escribir_json_seguro(ruta, contenido):
+def escribir_json_seguro(ruta, contenido, compacto=False):
     """Escribe el JSON primero en un fichero temporal y luego lo cambia de nombre.
 
     Así, si el proceso se corta a medias, nunca queda un fichero a medio
     escribir: o está el viejo completo, o el nuevo completo.
+    Con compacto=True se escribe sin sangrías (para ficheros grandes).
     """
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporal = tempfile.mkstemp(dir=ruta.parent, suffix=".tmp")
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as f:
-            json.dump(contenido, f, ensure_ascii=False, indent=1)
+            if compacto:
+                json.dump(contenido, f, ensure_ascii=False, separators=(",", ":"))
+            else:
+                json.dump(contenido, f, ensure_ascii=False, indent=1)
             f.write("\n")
         os.chmod(temporal, 0o644)  # legible por todos, como cualquier fichero web
         os.replace(temporal, ruta)
@@ -139,7 +156,40 @@ def validar_serie_mensual(datos, anterior=None, minimo_puntos=12, rango=(-1e9, 1
             )
 
 
-def guardar_indicador(ruta, nuevo, anterior):
+def validar_serie_fechas(datos, anterior=None, minimo_puntos=2, rango=(-1e18, 1e18), campos=("valor",)):
+    """Comprueba una serie con fechas AAAA-MM que no tienen por qué ser mensuales
+    (por ejemplo, semestral y luego trimestral).
+
+    - Hay al menos `minimo_puntos` datos y las fechas van en orden, sin repetirse.
+    - Cada campo de `campos` es un número dentro de `rango`.
+    - El último dato no es más antiguo que el que ya teníamos guardado.
+    """
+    if len(datos) < minimo_puntos:
+        raise ErrorDeDatos(f"solo hay {len(datos)} datos (mínimo esperado: {minimo_puntos})")
+    previa = ""
+    for punto in datos:
+        fecha = punto.get("fecha")
+        if not isinstance(fecha, str) or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", fecha):
+            raise ErrorDeDatos(f"fecha con formato incorrecto: {fecha!r}")
+        if fecha <= previa:
+            raise ErrorDeDatos(f"fechas desordenadas o repetidas: {previa} y {fecha}")
+        previa = fecha
+        for campo in campos:
+            valor = punto.get(campo)
+            if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+                raise ErrorDeDatos(f"{campo} no numérico en {fecha}: {valor!r}")
+            if not rango[0] <= valor <= rango[1]:
+                raise ErrorDeDatos(f"{campo} fuera de rango en {fecha}: {valor}")
+    if anterior and anterior.get("datos"):
+        ultimo_anterior = anterior["datos"][-1]["fecha"]
+        if datos[-1]["fecha"] < ultimo_anterior:
+            raise ErrorDeDatos(
+                f"el último dato descargado ({datos[-1]['fecha']}) es más antiguo "
+                f"que el que ya teníamos ({ultimo_anterior})"
+            )
+
+
+def guardar_indicador(ruta, nuevo, anterior, compacto=False):
     """Guarda el indicador solo si los datos han cambiado.
 
     Devuelve True si se ha escrito un fichero nuevo y False si no había cambios.
@@ -160,5 +210,5 @@ def guardar_indicador(ruta, nuevo, anterior):
         nuevo["ultima_actualizacion"] = anterior["ultima_actualizacion"]
     else:
         nuevo["ultima_actualizacion"] = ahora_utc()
-    escribir_json_seguro(ruta, nuevo)
+    escribir_json_seguro(ruta, nuevo, compacto=compacto)
     return True
