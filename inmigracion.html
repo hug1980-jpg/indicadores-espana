@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inmigración · Indicadores oficiales de España</title>
   <meta name="description" content="Población extranjera residente en España y afiliados extranjeros a la Seguridad Social. Datos oficiales del INE y de la Seguridad Social.">
-  <link rel="stylesheet" href="css/estilo.css?v=242ec8d3">
+  <link rel="stylesheet" href="css/estilo.css?v=75069f37">
   <script src="vendor/chart-4.6.3.umd.min.js?v=aa7281a4" defer></script>
   <script src="js/comun.js?v=74a72d39" defer></script>
-  <script src="js/inmigracion.js?v=b91803bd" defer></script>
+  <script src="js/inmigracion.js?v=5a965743" defer></script>
 </head>
 <body>
   <header class="cabecera">
@@ -24,14 +24,20 @@
           <li><span>Vivienda <small>(próximamente)</small></span></li>
         </ul>
       </nav>
+      <div class="territorios" role="group" aria-label="Territorios que se muestran">
+        <label>Territorio A <select id="territorio-a"></select></label>
+        <label>Territorio B <span class="opcional">(opcional)</span> <select id="territorio-b"></select></label>
+      </div>
     </div>
   </header>
 
   <main class="contenedor">
     <h1>Inmigración</h1>
     <p class="entradilla">
-      Cuántas personas de nacionalidad extranjera o nacidas en el extranjero viven en España y cuántos
-      extranjeros están afiliados a la Seguridad Social, en el conjunto del país.
+      Cuántas personas de nacionalidad extranjera o nacidas en el extranjero viven en España y en cada
+      comunidad autónoma, y cuántos extranjeros están afiliados a la Seguridad Social. Elige un territorio
+      (A) y, si quieres compararlo, un segundo territorio (B) en la cabecera: al comparar, todas las cifras
+      se muestran en porcentaje y España aparece como referencia.
     </p>
 
     <section class="tarjeta definiciones" aria-labelledby="titulo-definiciones">
@@ -127,18 +133,32 @@
         La afiliación, en cambio, se conoce casi al momento, y la Seguridad Social publica el detalle por
         nacionalidad unas semanas después de acabar cada mes.
       </p>
+      <h3>Por comunidades autónomas</h3>
+      <p>
+        Los residentes se cuentan en la comunidad donde viven. Los afiliados, en la provincia de la empresa
+        o cuenta en la que cotizan, que no siempre coincide con la de residencia (por ejemplo, quien vive en
+        una comunidad y trabaja en otra). Por eso, al comparar comunidades, padrón y afiliación se alejan
+        todavía más. La Seguridad Social no publica los afiliados por país de nacionalidad en cada comunidad,
+        y el INE solo publica los residentes por país de nacionalidad en cada comunidad en el censo anual
+        (a 1 de enero, desde 2021).
+      </p>
     </section>
 
     <section class="tarjeta">
       <div class="cabecera-grafica">
-        <h2>Evolución</h2>
+        <h2 id="titulo-evolucion">Evolución</h2>
         <div class="rangos" id="rangos-evolucion" role="group" aria-label="Periodo de la gráfica"></div>
       </div>
       <div class="lienzo">
         <canvas id="grafica-evolucion" role="img" aria-label="Gráfica de la evolución de residentes y afiliados extranjeros"></canvas>
       </div>
       <dl class="fuente" id="fuente-evolucion"></dl>
-      <p class="nota">
+      <p class="nota" id="nota-evolucion-comparacion" hidden>
+        Porcentaje sobre la población residente de cada territorio. Un dato a día 1 de cada trimestre (cada
+        semestre hasta 2021); los puntos huecos con tramo discontinuo son provisionales. España, en gris
+        discontinuo, es la referencia. Mismo eje que la gráfica de afiliados.
+      </p>
+      <p class="nota" id="nota-evolucion-sola">
         Residentes: un dato a día 1 de cada trimestre (cada semestre hasta 2021); cada punto es un dato
         publicado por el INE y los puntos huecos con tramo discontinuo son provisionales.
         Afiliados: media de cada mes.
@@ -151,10 +171,15 @@
 
     <section class="tarjeta">
       <div class="cabecera-grafica">
-        <h2>Peso de los extranjeros en residentes y en afiliados</h2>
+        <h2 id="titulo-peso">Peso de los extranjeros en residentes y en afiliados</h2>
         <div class="rangos" id="rangos-peso" role="group" aria-label="Periodo de la gráfica"></div>
       </div>
-      <p class="nota nota-arriba">
+      <p class="nota nota-arriba" id="nota-peso-comparacion" hidden>
+        Afiliaciones de extranjeros sobre el total de afiliaciones de cada territorio, cada mes (media).
+        Afiliados ≠ personas, y cada afiliación cuenta en la provincia donde se cotiza. España, en gris
+        discontinuo, es la referencia. Mismo eje que la gráfica de residentes.
+      </p>
+      <p class="nota nota-arriba" id="nota-peso-sola">
         Porcentaje de personas de nacionalidad extranjera sobre la población residente (padrón, INE) y
         porcentaje de afiliaciones de extranjeros sobre el total de afiliaciones (Seguridad Social).
         <strong>Son fuentes distintas</strong> y afiliados ≠ personas: las dos líneas no miden lo mismo. Ambas usan
@@ -177,11 +202,12 @@
 
     <section class="tarjeta">
       <h2 id="titulo-nac-residentes">Residentes extranjeros por nacionalidad</h2>
-      <p class="nota nota-arriba">
+      <p class="nota nota-arriba" id="nota-nac-residentes-sola">
         Las 10 nacionalidades con más residentes, ordenadas de mayor a menor, y el resto agrupado en
-        «Otras nacionalidades». El porcentaje es sobre el total de residentes extranjeros. El INE publica el
-        detalle por nacionalidad solo con datos definitivos, por eso su fecha es anterior a la del total.
+        «Otras nacionalidades». El porcentaje es sobre el total de residentes extranjeros del territorio.
+        Fuente: censo anual del INE, a 1 de enero; por eso su fecha es anterior a la del total trimestral.
       </p>
+      <p class="nota nota-arriba" id="nota-nac-residentes-comparacion" hidden></p>
       <div class="lienzo" id="contenedor-nac-residentes">
         <canvas id="grafica-nac-residentes" role="img" aria-label="Gráfica de barras de residentes extranjeros por nacionalidad"></canvas>
       </div>
@@ -190,7 +216,8 @@
 
     <section class="tarjeta">
       <h2 id="titulo-nac-afiliados">Afiliados extranjeros por nacionalidad</h2>
-      <p class="nota nota-arriba">
+      <div id="aviso-nac-afiliados"></div>
+      <p class="nota nota-arriba" id="nota-nac-afiliados">
         Las 10 nacionalidades con más afiliados, ordenadas de mayor a menor, y el resto agrupado en
         «Otras nacionalidades» (incluye apátridas y afiliados sin nacionalidad registrada).
         El porcentaje es sobre el total de afiliados extranjeros.
@@ -202,35 +229,21 @@
     </section>
 
     <section class="tarjeta">
-      <h2>Afiliados: últimos 24 meses</h2>
+      <h2 id="titulo-tabla-afiliados">Afiliados: últimos 24 meses</h2>
       <div class="tabla-scroll">
         <table id="tabla-afiliados">
-          <thead>
-            <tr>
-              <th scope="col">Mes (media)</th>
-              <th scope="col" class="num"><span class="solo-ancho">Afiliados extranjeros</span><span class="solo-estrecho">Extranjeros</span></th>
-              <th scope="col" class="num"><span class="solo-ancho">Total de afiliados</span><span class="solo-estrecho">Total</span></th>
-              <th scope="col" class="num"><span class="solo-ancho">% extranjeros</span><span class="solo-estrecho">%</span></th>
-            </tr>
-          </thead>
+          <thead></thead>
           <tbody></tbody>
         </table>
       </div>
     </section>
 
     <section class="tarjeta">
-      <h2>Residentes: últimos 8 trimestres</h2>
+      <h2 id="titulo-tabla-residentes">Residentes: últimos 8 trimestres</h2>
       <p class="nota nota-arriba">Esta tabla cambia con el filtro «Incluir nacionalizados».</p>
       <div class="tabla-scroll">
         <table id="tabla-residentes">
-          <thead>
-            <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col" class="num" id="columna-residentes"><span class="solo-ancho">Extranjeros residentes</span><span class="solo-estrecho">Extranjeros</span></th>
-              <th scope="col" class="num"><span class="solo-ancho">Población total</span><span class="solo-estrecho">Total</span></th>
-              <th scope="col" class="num"><span class="solo-ancho">% extranjeros</span><span class="solo-estrecho">%</span></th>
-            </tr>
-          </thead>
+          <thead></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -239,7 +252,10 @@
         <a href="data/inmigracion_residentes.json">residentes</a> ·
         <a href="data/inmigracion_nacidos_extranjero.json">nacidos en el extranjero</a> ·
         <a href="data/inmigracion_residentes_nacionalidades.json">residentes por nacionalidad</a> ·
-        <a href="data/inmigracion_afiliados.json">afiliados</a>
+        <a href="data/inmigracion_afiliados.json">afiliados</a> ·
+        <a href="data/inmigracion_residentes_ccaa.json">residentes por comunidad</a> ·
+        <a href="data/inmigracion_nacidos_extranjero_ccaa.json">nacidos en el extranjero por comunidad</a> ·
+        <a href="data/inmigracion_afiliados_ccaa.json">afiliados por comunidad</a>
       </p>
       <p class="nota">
         Los porcentajes, las relaciones y el grupo «Otras nacionalidades» son cálculos propios de esta web
