@@ -1,0 +1,591 @@
+{
+ "indicador": "Población residente nacida en el extranjero",
+ "descripcion": "Población residente en España según su país de nacimiento (España/extranjero) y su nacionalidad (española/extranjera), según la Estadística Continua de Población del INE. 'Españoles nacidos en el extranjero' incluye a las personas nacionalizadas y también a españoles de nacimiento nacidos fuera.",
+ "unidad": "personas",
+ "frecuencia": "trimestral (semestral hasta 2021)",
+ "tipo_fecha": "dia_1",
+ "fuente": {
+  "organismo": "INE (Instituto Nacional de Estadística)",
+  "operacion": "Estadística Continua de Población (ECP)",
+  "tabla": "79273",
+  "series": {
+   "nacidos_extranjero": "ECP239561",
+   "espanoles_nacidos_extranjero": "ECP239548",
+   "extranjeros_nacidos_espana": "ECP239403",
+   "extranjeros": "ECP239404",
+   "total": "ECP239573"
+  },
+  "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=79273",
+  "url_api": [
+   "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/ECP239561?nult=1000&tip=A",
+   "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/ECP239548?nult=1000&tip=A",
+   "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/ECP239403?nult=1000&tip=A",
+   "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/ECP239404?nult=1000&tip=A",
+   "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/ECP239573?nult=1000&tip=A"
+  ]
+ },
+ "fecha_ultimo_dato": "2026-10",
+ "estado_ultimo_dato": "Provisional",
+ "fecha_publicacion": "2026-11-12",
+ "ultima_actualizacion": "2026-12-14T11:45:27Z",
+ "datos": [
+  {
+   "fecha": "2002-01",
+   "nacidos_extranjero": 2334098,
+   "espanoles_nacidos_extranjero": 675371,
+   "extranjeros_nacidos_espana": 79245,
+   "extranjeros": 1737972,
+   "total": 41035271,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2002-07",
+   "nacidos_extranjero": 2668377,
+   "espanoles_nacidos_extranjero": 697761,
+   "extranjeros_nacidos_espana": 88263,
+   "extranjeros": 2058879,
+   "total": 41423520,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2003-01",
+   "nacidos_extranjero": 2984094,
+   "espanoles_nacidos_extranjero": 721021,
+   "extranjeros_nacidos_espana": 98954,
+   "extranjeros": 2362027,
+   "total": 41827836,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2003-07",
+   "nacidos_extranjero": 3282353,
+   "espanoles_nacidos_extranjero": 744908,
+   "extranjeros_nacidos_espana": 109986,
+   "extranjeros": 2647431,
+   "total": 42196231,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2004-01",
+   "nacidos_extranjero": 3547669,
+   "espanoles_nacidos_extranjero": 769603,
+   "extranjeros_nacidos_espana": 122721,
+   "extranjeros": 2900788,
+   "total": 42547454,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2004-07",
+   "nacidos_extranjero": 3774630,
+   "espanoles_nacidos_extranjero": 797599,
+   "extranjeros_nacidos_espana": 134371,
+   "extranjeros": 3111401,
+   "total": 42859172,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2005-01",
+   "nacidos_extranjero": 4107226,
+   "espanoles_nacidos_extranjero": 825663,
+   "extranjeros_nacidos_espana": 148641,
+   "extranjeros": 3430204,
+   "total": 43296335,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2005-07",
+   "nacidos_extranjero": 4405471,
+   "espanoles_nacidos_extranjero": 855711,
+   "extranjeros_nacidos_espana": 162283,
+   "extranjeros": 3712043,
+   "total": 43662613,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2006-01",
+   "nacidos_extranjero": 4637971,
+   "espanoles_nacidos_extranjero": 884677,
+   "extranjeros_nacidos_espana": 177622,
+   "extranjeros": 3930916,
+   "total": 44009969,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2006-07",
+   "nacidos_extranjero": 4889929,
+   "espanoles_nacidos_extranjero": 923658,
+   "extranjeros_nacidos_espana": 192641,
+   "extranjeros": 4158912,
+   "total": 44360521,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2007-01",
+   "nacidos_extranjero": 5200061,
+   "espanoles_nacidos_extranjero": 961562,
+   "extranjeros_nacidos_espana": 210934,
+   "extranjeros": 4449434,
+   "total": 44784659,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2007-07",
+   "nacidos_extranjero": 5560998,
+   "espanoles_nacidos_extranjero": 1000490,
+   "extranjeros_nacidos_espana": 230098,
+   "extranjeros": 4790606,
+   "total": 45236004,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2008-01",
+   "nacidos_extranjero": 5878919,
+   "espanoles_nacidos_extranjero": 1045500,
+   "extranjeros_nacidos_espana": 252875,
+   "extranjeros": 5086295,
+   "total": 45668938,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2008-07",
+   "nacidos_extranjero": 6092467,
+   "espanoles_nacidos_extranjero": 1100216,
+   "extranjeros_nacidos_espana": 273202,
+   "extranjeros": 5265454,
+   "total": 45983169,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2009-01",
+   "nacidos_extranjero": 6225513,
+   "espanoles_nacidos_extranjero": 1135988,
+   "extranjeros_nacidos_espana": 297134,
+   "extranjeros": 5386659,
+   "total": 46239271,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2009-07",
+   "nacidos_extranjero": 6268535,
+   "espanoles_nacidos_extranjero": 1157446,
+   "extranjeros_nacidos_espana": 319096,
+   "extranjeros": 5430184,
+   "total": 46367550,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2010-01",
+   "nacidos_extranjero": 6280064,
+   "espanoles_nacidos_extranjero": 1218105,
+   "extranjeros_nacidos_espana": 340620,
+   "extranjeros": 5402579,
+   "total": 46486621,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2010-07",
+   "nacidos_extranjero": 6279700,
+   "espanoles_nacidos_extranjero": 1282282,
+   "extranjeros_nacidos_espana": 356363,
+   "extranjeros": 5353781,
+   "total": 46562483,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2011-01",
+   "nacidos_extranjero": 6282208,
+   "espanoles_nacidos_extranjero": 1343065,
+   "extranjeros_nacidos_espana": 373297,
+   "extranjeros": 5312440,
+   "total": 46667175,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2011-07",
+   "nacidos_extranjero": 6284538,
+   "espanoles_nacidos_extranjero": 1395619,
+   "extranjeros_nacidos_espana": 380539,
+   "extranjeros": 5269458,
+   "total": 46736257,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2012-01",
+   "nacidos_extranjero": 6294952,
+   "espanoles_nacidos_extranjero": 1451430,
+   "extranjeros_nacidos_espana": 392508,
+   "extranjeros": 5236030,
+   "total": 46818216,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2012-07",
+   "nacidos_extranjero": 6230628,
+   "espanoles_nacidos_extranjero": 1501806,
+   "extranjeros_nacidos_espana": 407859,
+   "extranjeros": 5136681,
+   "total": 46749303,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2013-01",
+   "nacidos_extranjero": 6165635,
+   "espanoles_nacidos_extranjero": 1525240,
+   "extranjeros_nacidos_espana": 424189,
+   "extranjeros": 5064584,
+   "total": 46712650,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2013-07",
+   "nacidos_extranjero": 6046339,
+   "espanoles_nacidos_extranjero": 1614504,
+   "extranjeros_nacidos_espana": 430855,
+   "extranjeros": 4862690,
+   "total": 46581124,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2014-01",
+   "nacidos_extranjero": 5952770,
+   "espanoles_nacidos_extranjero": 1709994,
+   "extranjeros_nacidos_espana": 433576,
+   "extranjeros": 4676352,
+   "total": 46495744,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2014-07",
+   "nacidos_extranjero": 5902626,
+   "espanoles_nacidos_extranjero": 1815403,
+   "extranjeros_nacidos_espana": 434159,
+   "extranjeros": 4521382,
+   "total": 46433050,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2015-01",
+   "nacidos_extranjero": 5883891,
+   "espanoles_nacidos_extranjero": 1869805,
+   "extranjeros_nacidos_espana": 439899,
+   "extranjeros": 4453985,
+   "total": 46425722,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2015-07",
+   "nacidos_extranjero": 5881919,
+   "espanoles_nacidos_extranjero": 1913898,
+   "extranjeros_nacidos_espana": 446346,
+   "extranjeros": 4414367,
+   "total": 46384379,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2016-01",
+   "nacidos_extranjero": 5913165,
+   "espanoles_nacidos_extranjero": 1950455,
+   "extranjeros_nacidos_espana": 456624,
+   "extranjeros": 4419334,
+   "total": 46418884,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2016-07",
+   "nacidos_extranjero": 5945131,
+   "espanoles_nacidos_extranjero": 2020305,
+   "extranjeros_nacidos_espana": 460987,
+   "extranjeros": 4385813,
+   "total": 46427100,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2017-01",
+   "nacidos_extranjero": 6014708,
+   "espanoles_nacidos_extranjero": 2066942,
+   "extranjeros_nacidos_espana": 469887,
+   "extranjeros": 4417653,
+   "total": 46497393,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2017-07",
+   "nacidos_extranjero": 6067957,
+   "espanoles_nacidos_extranjero": 2097041,
+   "extranjeros_nacidos_espana": 479882,
+   "extranjeros": 4450798,
+   "total": 46510461,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2018-01",
+   "nacidos_extranjero": 6207509,
+   "espanoles_nacidos_extranjero": 2125957,
+   "extranjeros_nacidos_espana": 495770,
+   "extranjeros": 4577322,
+   "total": 46645070,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2018-07",
+   "nacidos_extranjero": 6332478,
+   "espanoles_nacidos_extranjero": 2164924,
+   "extranjeros_nacidos_espana": 505398,
+   "extranjeros": 4672952,
+   "total": 46715383,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2019-01",
+   "nacidos_extranjero": 6549309,
+   "espanoles_nacidos_extranjero": 2215131,
+   "extranjeros_nacidos_espana": 516584,
+   "extranjeros": 4850762,
+   "total": 46918951,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2019-07",
+   "nacidos_extranjero": 6763844,
+   "espanoles_nacidos_extranjero": 2257562,
+   "extranjeros_nacidos_espana": 527359,
+   "extranjeros": 5033641,
+   "total": 47087778,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2020-01",
+   "nacidos_extranjero": 7014753,
+   "espanoles_nacidos_extranjero": 2310347,
+   "extranjeros_nacidos_espana": 536872,
+   "extranjeros": 5241278,
+   "total": 47318050,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2020-07",
+   "nacidos_extranjero": 7144033,
+   "espanoles_nacidos_extranjero": 2345626,
+   "extranjeros_nacidos_espana": 546775,
+   "extranjeros": 5345182,
+   "total": 47344852,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2021-01",
+   "nacidos_extranjero": 7254797,
+   "espanoles_nacidos_extranjero": 2404019,
+   "extranjeros_nacidos_espana": 551924,
+   "extranjeros": 5402702,
+   "total": 47400798,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2021-04",
+   "nacidos_extranjero": 7264103,
+   "espanoles_nacidos_extranjero": 2426782,
+   "extranjeros_nacidos_espana": 548797,
+   "extranjeros": 5386118,
+   "total": 47356065,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2021-07",
+   "nacidos_extranjero": 7274805,
+   "espanoles_nacidos_extranjero": 2452906,
+   "extranjeros_nacidos_espana": 546816,
+   "extranjeros": 5368715,
+   "total": 47346836,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2021-10",
+   "nacidos_extranjero": 7364985,
+   "espanoles_nacidos_extranjero": 2481104,
+   "extranjeros_nacidos_espana": 551886,
+   "extranjeros": 5435767,
+   "total": 47424595,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2022-01",
+   "nacidos_extranjero": 7468116,
+   "espanoles_nacidos_extranjero": 2507771,
+   "extranjeros_nacidos_espana": 548701,
+   "extranjeros": 5509046,
+   "total": 47486727,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2022-04",
+   "nacidos_extranjero": 7638750,
+   "espanoles_nacidos_extranjero": 2546230,
+   "extranjeros_nacidos_espana": 538783,
+   "extranjeros": 5631303,
+   "total": 47609145,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2022-07",
+   "nacidos_extranjero": 7839111,
+   "espanoles_nacidos_extranjero": 2583834,
+   "extranjeros_nacidos_espana": 531736,
+   "extranjeros": 5787013,
+   "total": 47781354,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2022-10",
+   "nacidos_extranjero": 8021901,
+   "espanoles_nacidos_extranjero": 2613012,
+   "extranjeros_nacidos_espana": 531914,
+   "extranjeros": 5940803,
+   "total": 47940295,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2023-01",
+   "nacidos_extranjero": 8204206,
+   "espanoles_nacidos_extranjero": 2639846,
+   "extranjeros_nacidos_espana": 525260,
+   "extranjeros": 6089620,
+   "total": 48085361,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2023-04",
+   "nacidos_extranjero": 8368813,
+   "espanoles_nacidos_extranjero": 2674342,
+   "extranjeros_nacidos_espana": 517376,
+   "extranjeros": 6211847,
+   "total": 48205962,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2023-07",
+   "nacidos_extranjero": 8500658,
+   "espanoles_nacidos_extranjero": 2724134,
+   "extranjeros_nacidos_espana": 509038,
+   "extranjeros": 6285562,
+   "total": 48320520,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2023-10",
+   "nacidos_extranjero": 8674368,
+   "espanoles_nacidos_extranjero": 2781491,
+   "extranjeros_nacidos_espana": 507972,
+   "extranjeros": 6400849,
+   "total": 48486865,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2024-01",
+   "nacidos_extranjero": 8838234,
+   "espanoles_nacidos_extranjero": 2839500,
+   "extranjeros_nacidos_espana": 503548,
+   "extranjeros": 6502282,
+   "total": 48619695,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2024-04",
+   "nacidos_extranjero": 8960782,
+   "espanoles_nacidos_extranjero": 2889249,
+   "extranjeros_nacidos_espana": 497851,
+   "extranjeros": 6569384,
+   "total": 48701130,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2024-07",
+   "nacidos_extranjero": 9106723,
+   "espanoles_nacidos_extranjero": 2946346,
+   "extranjeros_nacidos_espana": 492374,
+   "extranjeros": 6652751,
+   "total": 48821936,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2024-10",
+   "nacidos_extranjero": 9296541,
+   "espanoles_nacidos_extranjero": 2999159,
+   "extranjeros_nacidos_espana": 496831,
+   "extranjeros": 6794213,
+   "total": 48999880,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2025-01",
+   "nacidos_extranjero": 9464210,
+   "espanoles_nacidos_extranjero": 3051382,
+   "extranjeros_nacidos_espana": 499143,
+   "extranjeros": 6911971,
+   "total": 49128297,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2025-04",
+   "nacidos_extranjero": 9617764,
+   "espanoles_nacidos_extranjero": 3108988,
+   "extranjeros_nacidos_espana": 494616,
+   "extranjeros": 7003392,
+   "total": 49236247,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2025-07",
+   "nacidos_extranjero": 9764162,
+   "espanoles_nacidos_extranjero": 3175693,
+   "extranjeros_nacidos_espana": 490489,
+   "extranjeros": 7078958,
+   "total": 49358208,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2025-10",
+   "nacidos_extranjero": 9945592,
+   "espanoles_nacidos_extranjero": 3232888,
+   "extranjeros_nacidos_espana": 492636,
+   "extranjeros": 7205340,
+   "total": 49521224,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2026-01",
+   "nacidos_extranjero": 10084277,
+   "espanoles_nacidos_extranjero": 3297303,
+   "extranjeros_nacidos_espana": 491160,
+   "extranjeros": 7278134,
+   "total": 49618622,
+   "estado": "Definitivo"
+  },
+  {
+   "fecha": "2026-04",
+   "nacidos_extranjero": 10174815,
+   "espanoles_nacidos_extranjero": 3333602,
+   "extranjeros_nacidos_espana": 510039,
+   "extranjeros": 7351252,
+   "total": 49698699,
+   "estado": "Provisional"
+  },
+  {
+   "fecha": "2026-07",
+   "nacidos_extranjero": 10304413,
+   "espanoles_nacidos_extranjero": 3386069,
+   "extranjeros_nacidos_espana": 513010,
+   "extranjeros": 7431354,
+   "total": 49805419,
+   "estado": "Provisional"
+  },
+  {
+   "fecha": "2026-10",
+   "nacidos_extranjero": 10433091,
+   "espanoles_nacidos_extranjero": 3437792,
+   "extranjeros_nacidos_espana": 522938,
+   "extranjeros": 7518237,
+   "total": 49935642,
+   "estado": "Provisional"
+  }
+ ]
+}

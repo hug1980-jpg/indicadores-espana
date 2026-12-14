@@ -4,6 +4,9 @@ Descarga los datos del apartado de Inmigración y los guarda en /data:
   data/inmigracion_residentes.json
       Población extranjera residente y población total (INE, Estadística
       Continua de Población, tabla 59585, series ECP701 y ECP4961).
+  data/inmigracion_nacidos_extranjero.json
+      Población residente por país de nacimiento (España/extranjero) y
+      nacionalidad (INE, Estadística Continua de Población, tabla 79273).
   data/inmigracion_residentes_nacionalidades.json
       Población extranjera residente por país de nacionalidad
       (INE, Estadística Continua de Población, tabla 56936).
@@ -145,6 +148,87 @@ def actualizar_residentes():
         "estado_ultimo_dato": ultimo["estado"],
         "fecha_publicacion": fecha_publicacion_ine(ultimo["fecha"], ultimo["estado"]),
         "ultima_actualizacion": None,  # se rellena al guardar
+        "datos": datos,
+    }
+    cambiado = guardar_indicador(ruta, nuevo, anterior)
+    informar(ruta, cambiado, ultimo["fecha"], ultimo["estado"])
+
+
+# Series nacionales de la tabla 79273 (nacionalidad × país de nacimiento).
+SERIES_NACIMIENTO = {
+    "nacidos_extranjero": ("ECP239561", "Total. Total Nacional. Total. Extranjero."),
+    "espanoles_nacidos_extranjero": ("ECP239548", "Total. Total Nacional. Española. Extranjero."),
+    "extranjeros_nacidos_espana": ("ECP239403", "Total. Total Nacional. Extranjera. España."),
+    "extranjeros": ("ECP239404", "Total. Total Nacional. Extranjera. Total."),
+    "total": ("ECP239573", "Total. Total Nacional. Total. Total."),
+}
+
+
+def actualizar_nacidos_extranjero():
+    ruta = CARPETA_DATOS / "inmigracion_nacidos_extranjero.json"
+    anterior = leer_json(ruta)
+    print("  Descargando 5 series de la tabla 79273 (nacionalidad y país de nacimiento)...")
+    series = {}
+    for campo, (codigo, nombre_esperado) in SERIES_NACIMIENTO.items():
+        nombre, datos_serie = descargar_serie_ine(codigo)
+        # Comprobamos que el código sigue significando lo mismo (el INE no reutiliza
+        # códigos, pero así detectamos cualquier sorpresa).
+        if not nombre.startswith(nombre_esperado):
+            raise ErrorDeDatos(f"{codigo}: el nombre de la serie ha cambiado ({nombre!r})")
+        series[campo] = {p["fecha"]: p for p in datos_serie}
+
+    datos = []
+    for fecha in sorted(series["nacidos_extranjero"]):
+        fila = {"fecha": fecha}
+        for campo in SERIES_NACIMIENTO:
+            punto = series[campo].get(fecha)
+            if punto is None:
+                raise ErrorDeDatos(f"falta {campo} en {fecha}")
+            fila[campo] = punto["valor"]
+        fila["estado"] = series["nacidos_extranjero"][fecha]["estado"]
+        # Coherencia interna: los nacidos fuera son los españoles nacidos fuera más
+        # los extranjeros nacidos fuera (= extranjeros − extranjeros nacidos en España).
+        reconstruido = (fila["espanoles_nacidos_extranjero"] + fila["extranjeros"]
+                        - fila["extranjeros_nacidos_espana"])
+        if abs(reconstruido - fila["nacidos_extranjero"]) > 2:
+            raise ErrorDeDatos(f"{fecha}: las series de la tabla 79273 no cuadran entre sí")
+        if not fila["nacidos_extranjero"] < fila["total"]:
+            raise ErrorDeDatos(f"{fecha}: los nacidos en el extranjero superan a la población total")
+        datos.append(fila)
+
+    # Debe coincidir con la serie de extranjeros que ya usa la web (tabla 59585).
+    residentes = leer_json(CARPETA_DATOS / "inmigracion_residentes.json")
+    if residentes:
+        por_fecha = {p["fecha"]: p["valor"] for p in residentes["datos"]}
+        for fila in datos:
+            if fila["fecha"] in por_fecha and por_fecha[fila["fecha"]] != fila["extranjeros"]:
+                print(f"  Aviso: en {fila['fecha']} la tabla 79273 da {fila['extranjeros']} extranjeros "
+                      f"y la 59585 da {por_fecha[fila['fecha']]}.")
+
+    validar_serie_fechas(datos, anterior, minimo_puntos=40, rango=(50_000, 100_000_000),
+                         campos=tuple(SERIES_NACIMIENTO))
+    ultimo = datos[-1]
+    nuevo = {
+        "indicador": "Población residente nacida en el extranjero",
+        "descripcion": ("Población residente en España según su país de nacimiento (España/extranjero) "
+                        "y su nacionalidad (española/extranjera), según la Estadística Continua de "
+                        "Población del INE. 'Españoles nacidos en el extranjero' incluye a las personas "
+                        "nacionalizadas y también a españoles de nacimiento nacidos fuera."),
+        "unidad": "personas",
+        "frecuencia": "trimestral (semestral hasta 2021)",
+        "tipo_fecha": "dia_1",
+        "fuente": {
+            "organismo": INE,
+            "operacion": OPERACION_ECP,
+            "tabla": "79273",
+            "series": {campo: codigo for campo, (codigo, _) in SERIES_NACIMIENTO.items()},
+            "url": url_tabla_ine("79273"),
+            "url_api": [url_serie_ine(codigo) for codigo, _ in SERIES_NACIMIENTO.values()],
+        },
+        "fecha_ultimo_dato": ultimo["fecha"],
+        "estado_ultimo_dato": ultimo["estado"],
+        "fecha_publicacion": fecha_publicacion_ine(ultimo["fecha"], ultimo["estado"]),
+        "ultima_actualizacion": None,
         "datos": datos,
     }
     cambiado = guardar_indicador(ruta, nuevo, anterior)
@@ -393,6 +477,8 @@ def informar(ruta, cambiado, fecha, detalle):
 def main():
     tareas = [
         ("inmigracion_residentes", "Población extranjera residente (INE)", actualizar_residentes),
+        ("inmigracion_nacidos_extranjero", "Población nacida en el extranjero (INE)",
+         actualizar_nacidos_extranjero),
         ("inmigracion_residentes_nacionalidades", "Residentes extranjeros por nacionalidad (INE)",
          actualizar_residentes_nacionalidades),
         ("inmigracion_afiliados", "Afiliados extranjeros (Seguridad Social)", actualizar_afiliados),

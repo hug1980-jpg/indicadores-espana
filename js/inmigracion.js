@@ -1,8 +1,11 @@
 /*
  * Página de Inmigración: residentes extranjeros (INE) y afiliados extranjeros
  * a la Seguridad Social.
- * Lee data/inmigracion_residentes.json, data/inmigracion_residentes_nacionalidades.json
- * y data/inmigracion_afiliados.json.
+ * Lee data/inmigracion_residentes.json, data/inmigracion_nacidos_extranjero.json,
+ * data/inmigracion_residentes_nacionalidades.json y data/inmigracion_afiliados.json.
+ *
+ * Filtro «Incluir nacionalizados» (solo residentes): cambia la población contada de
+ * «nacionalidad extranjera» a «nacidos en el extranjero» (que incluye a los nacionalizados).
  */
 
 (function () {
@@ -23,30 +26,57 @@
     return I.esNoDefinitivo(estado) ? ` (${estado.toLowerCase()})` : "";
   }
 
+  // ---- Las dos formas de contar a los residentes ----
+  // Cada «vista» tiene la serie [{fecha, valor, total, estado}] y los textos que la describen.
+  function crearVistas(residentes, nacidos) {
+    return {
+      nacionalidad: {
+        datos: residentes.datos,
+        fichero: residentes,
+        titulo: "Extranjeros residentes",
+        nombreCorto: "Residentes extranjeros",
+        columna: ["Extranjeros residentes", "Extranjeros"],
+        definicion: "Personas sin nacionalidad española.",
+        series: `serie ${residentes.fuente.series.extranjeros}`,
+      },
+      nacimiento: {
+        datos: nacidos.datos.map((p) => ({ fecha: p.fecha, valor: p.nacidos_extranjero, total: p.total, estado: p.estado })),
+        fichero: nacidos,
+        titulo: "Residentes nacidos en el extranjero",
+        nombreCorto: "Residentes nacidos fuera",
+        columna: ["Nacidos en el extranjero", "Nacidos fuera"],
+        definicion: "Personas nacidas fuera de España, tengan o no la nacionalidad española (incluye a los nacionalizados).",
+        series: `serie ${nacidos.fuente.series.nacidos_extranjero}`,
+      },
+    };
+  }
+
   // ---- 1. Tarjetas de último dato ----
-  function pintarTarjetas(residentes, afiliados) {
+  function pintarTarjetas(vista, afiliados) {
     const caja = document.getElementById("destacado");
     caja.innerHTML = "";
-    const r = ultimo(residentes.datos);
+    const r = ultimo(vista.datos);
     const a = ultimo(afiliados.datos);
     const tarjetas = [
       {
-        titulo: "Extranjeros residentes",
+        titulo: vista.titulo,
+        definicion: vista.definicion,
         cifra: I.millones(r.valor),
         exacto: `${I.entero(r.valor)} personas`,
-        cuota: `${I.porcentaje(pct(r.valor, r.total))} de la población residente`,
+        cuota: `${I.porcentaje(pct(r.valor, r.total))} de la población residente (${I.entero(r.total)} personas)`,
         referencia: `A ${fechaReferencia(r.fecha, "dia_1")}`,
         estado: r.estado,
-        publicacion: `Publicado por el INE el ${I.fechaCorta(residentes.fecha_publicacion)}`,
+        publicacion: `INE, ECP, tabla ${vista.fichero.fuente.tabla}. Publicado el ${I.fechaCorta(vista.fichero.fecha_publicacion)}`,
       },
       {
         titulo: "Afiliados extranjeros a la Seguridad Social",
+        definicion: "Afiliaciones de personas sin nacionalidad española (no personas: quien tiene dos empleos cuenta dos veces).",
         cifra: I.millones(a.valor),
         exacto: `${I.entero(a.valor)} afiliaciones`,
-        cuota: `${I.porcentaje(pct(a.valor, a.total))} del total de afiliados`,
+        cuota: `${I.porcentaje(pct(a.valor, a.total))} del total de afiliados (${I.entero(a.total)})`,
         referencia: `Media de ${fechaReferencia(a.fecha, "media_mensual")}`,
         estado: null,
-        publicacion: `Publicado por la Seguridad Social el ${I.fechaCorta(afiliados.fecha_publicacion)}`,
+        publicacion: `Seguridad Social. Publicado el ${I.fechaCorta(afiliados.fecha_publicacion)}`,
       },
     ];
     for (const t of tarjetas) {
@@ -55,6 +85,9 @@
       const titulo = document.createElement("div");
       titulo.className = "cifra-titulo";
       titulo.textContent = t.titulo;
+      const definicion = document.createElement("div");
+      definicion.className = "cifra-definicion";
+      definicion.textContent = t.definicion;
       const cifra = document.createElement("div");
       cifra.className = "cifra";
       cifra.textContent = t.cifra;
@@ -71,14 +104,15 @@
       const pub = document.createElement("div");
       pub.className = "contexto";
       pub.textContent = t.publicacion;
-      bloque.append(titulo, cifra, ...lineas, ref, pub);
+      bloque.append(titulo, definicion, cifra, ...lineas, ref, pub);
       caja.append(bloque);
     }
   }
 
   // ---- 2. Gráfica de evolución: residentes y afiliados ----
-  function graficaEvolucion(residentes, afiliados) {
+  function graficaEvolucion(vistaActual, afiliados) {
     const lienzo = document.getElementById("grafica-evolucion");
+    const residentes = vistaActual().fichero;
     const fin = [ultimo(residentes.datos).fecha, ultimo(afiliados.datos).fecha].sort().pop();
     const rangos = [
       { texto: "Desde 2022", desde: afiliados.datos[0].fecha },
@@ -88,10 +122,11 @@
     let grafica = null;
 
     function dibujar() {
+      const vista = vistaActual();
       const fechas = I.mesesEntre(rango.desde, fin);
       const conEtiquetas = !anchoEstrecho();
       const res = I.datasetLinea({
-        etiqueta: "Residentes", puntos: I.seriePorFechas(residentes.datos, fechas),
+        etiqueta: vista.nombreCorto, puntos: I.seriePorFechas(vista.datos, fechas),
         colorVar: "--serie-1", formato: I.entero,
       });
       // Los residentes tienen un dato cada 3 o 6 meses: se unen los puntos y se marca cada dato.
@@ -106,36 +141,40 @@
       });
       const datasets = [res, afi];
       if (!conEtiquetas) datasets.forEach((d) => { d.etiquetaFinal = null; });
-      const opciones = I.opcionesLinea(fechas, { margenDerecho: conEtiquetas ? 84 : 0, tickY: I.tickMillones });
+      const opciones = I.opcionesLinea(fechas, { margenDerecho: conEtiquetas ? 168 : 0, tickY: I.tickMillones });
       opciones.scales.y.beginAtZero = true;
       if (grafica) grafica.destroy();
       grafica = new Chart(lienzo, { type: "line", data: { labels: fechas, datasets }, options: opciones,
         plugins: [I.lineaGuia, I.etiquetasFinales] });
       lienzo.setAttribute("aria-label",
-        `Gráfica de líneas con los extranjeros residentes y los afiliados extranjeros desde ${I.mesLargo(fechas[0])}. ` +
+        `Gráfica de líneas con los ${vista.nombreCorto.toLowerCase()} y los afiliados extranjeros desde ${I.mesLargo(fechas[0])}. ` +
         "Los valores de los últimos meses están en las tablas de esta página.");
       document.getElementById("nota-afiliados-2022").hidden = rango.desde >= afiliados.datos[0].fecha;
+      pintarFuenteEvolucion(vista);
+    }
+
+    function pintarFuenteEvolucion(vista) {
+      const r = ultimo(vista.datos);
+      const a = ultimo(afiliados.datos);
+      const fichero = vista.fichero;
+      I.pintarFuente(document.getElementById("fuente-evolucion"), [
+        ["Fuente:", fuenteDoble(vista, afiliados)],
+        ["Último dato:", `residentes, ${fechaReferencia(r.fecha, "dia_1")}${estadoTexto(r.estado)}; ` +
+          `afiliados, media de ${I.mesLargo(a.fecha)}`],
+        ["Publicación:", `INE ${I.fechaCorta(fichero.fecha_publicacion)}; Seguridad Social ${I.fechaCorta(afiliados.fecha_publicacion)}`],
+        ["Última actualización:", I.fechaCorta(I.masReciente([fichero.ultima_actualizacion, afiliados.ultima_actualizacion]))],
+      ]);
     }
 
     I.pintarRangos(document.getElementById("rangos-evolucion"), rangos, (r) => { rango = r; dibujar(); });
     dibujar();
-
-    const r = ultimo(residentes.datos);
-    const a = ultimo(afiliados.datos);
-    I.pintarFuente(document.getElementById("fuente-evolucion"), [
-      ["Fuente:", fuenteDoble(residentes, afiliados)],
-      ["Último dato:", `residentes, ${fechaReferencia(r.fecha, "dia_1")}${estadoTexto(r.estado)}; ` +
-        `afiliados, media de ${I.mesLargo(a.fecha)}`],
-      ["Publicación:", `INE ${I.fechaCorta(residentes.fecha_publicacion)}; Seguridad Social ${I.fechaCorta(afiliados.fecha_publicacion)}`],
-      ["Última actualización:", I.fechaCorta(I.masReciente([residentes.ultima_actualizacion, afiliados.ultima_actualizacion]))],
-    ]);
     return dibujar;
   }
 
-  function fuenteDoble(residentes, afiliados) {
+  function fuenteDoble(vista, afiliados) {
     const frag = document.createDocumentFragment();
-    frag.append("residentes: INE, ECP, ", I.enlace(residentes.fuente.url, `tabla ${residentes.fuente.tabla}`),
-      ` (series ${residentes.fuente.series.extranjeros} y ${residentes.fuente.series.total}). Afiliados: `,
+    frag.append("residentes: INE, ECP, ", I.enlace(vista.fichero.fuente.url, `tabla ${vista.fichero.fuente.tabla}`),
+      ` (${vista.series}). Afiliados: `,
       I.enlace(afiliados.fuente.url, "Seguridad Social, afiliados medios extranjeros"), ".");
     return frag;
   }
@@ -268,6 +307,7 @@
         return f;
       })()],
       ["Fecha del dato:", `${fechaReferencia(fecha, "dia_1")}${estadoTexto(nac.estado_ultimo_dato)}`],
+      ["Porcentajes:", `sobre ${I.entero(total)} residentes extranjeros (INE, misma tabla); cálculo propio`],
       ["Publicación:", nac.fecha_publicacion ? I.fechaCorta(nac.fecha_publicacion) : "no disponible"],
       ["Última actualización:", I.fechaCorta(nac.ultima_actualizacion)],
     ]);
@@ -290,6 +330,7 @@
     I.pintarFuente(document.getElementById("fuente-nac-afiliados"), [
       ["Fuente:", I.enlace(afiliados.fuente.url, "Seguridad Social, afiliados medios extranjeros")],
       ["Fecha del dato:", `media de ${I.mesLargo(fecha)}`],
+      ["Porcentajes:", `sobre ${I.entero(total)} afiliados extranjeros (Seguridad Social, mismo fichero); cálculo propio`],
       ["Publicación:", I.fechaCorta(afiliados.fecha_publicacion)],
       ["Última actualización:", I.fechaCorta(afiliados.ultima_actualizacion)],
     ]);
@@ -339,10 +380,13 @@
     }
   }
 
-  function tablaResidentes(residentes) {
+  function tablaResidentes(vista) {
+    const cabecera = document.getElementById("columna-residentes");
+    cabecera.querySelector(".solo-ancho").textContent = vista.columna[0];
+    cabecera.querySelector(".solo-estrecho").textContent = vista.columna[1];
     const cuerpo = document.querySelector("#tabla-residentes tbody");
     cuerpo.innerHTML = "";
-    for (const p of residentes.datos.slice(-8).reverse()) {
+    for (const p of vista.datos.slice(-8).reverse()) {
       const tr = document.createElement("tr");
       const extranjeros = document.createDocumentFragment();
       extranjeros.append(I.entero(p.valor));
@@ -357,22 +401,243 @@
     }
   }
 
+  // ---- 5. Porcentajes y relaciones ----
+
+  // Gráfica: peso de los extranjeros (por nacionalidad) en residentes y en afiliados.
+  function graficaPeso(residentes, afiliados) {
+    const lienzo = document.getElementById("grafica-peso");
+    const fin = [ultimo(residentes.datos).fecha, ultimo(afiliados.datos).fecha].sort().pop();
+    const rangos = [
+      { texto: "Desde 2022", desde: afiliados.datos[0].fecha },
+      { texto: "Desde 2002", desde: residentes.datos[0].fecha },
+    ];
+    let rango = rangos[0];
+    let grafica = null;
+    const cuotas = (datos) => datos.map((p) => ({ ...p, valor: pct(p.valor, p.total), numerador: p.valor }));
+    const cuotaResidentes = cuotas(residentes.datos);
+    const cuotaAfiliados = cuotas(afiliados.datos);
+
+    function dibujar() {
+      const fechas = I.mesesEntre(rango.desde, fin);
+      const conEtiquetas = !anchoEstrecho();
+      const res = I.datasetLinea({
+        etiqueta: "% en residentes", puntos: I.seriePorFechas(cuotaResidentes, fechas),
+        colorVar: "--serie-1", formato: (v) => I.porcentaje(v),
+      });
+      const superficie = I.color("--superficie");
+      const azul = I.color("--serie-1");
+      res.spanGaps = true;
+      res.pointRadius = res.puntos.map((p) => (p ? 2.5 : 0));
+      res.pointBackgroundColor = res.puntos.map((p) => (p && I.esNoDefinitivo(p.estado) ? superficie : azul));
+      const afi = I.datasetLinea({
+        etiqueta: "% en afiliados", puntos: I.seriePorFechas(cuotaAfiliados, fechas),
+        colorVar: "--serie-2", formato: (v) => I.porcentaje(v),
+      });
+      const datasets = [res, afi];
+      if (!conEtiquetas) datasets.forEach((d) => { d.etiquetaFinal = null; });
+      const opciones = I.opcionesLinea(fechas, { margenDerecho: conEtiquetas ? 110 : 0 });
+      opciones.scales.y.beginAtZero = true;
+      // En el detalle de cada punto se ven también el numerador y el denominador.
+      const etiquetaBase = opciones.plugins.tooltip.callbacks.label;
+      opciones.plugins.tooltip.callbacks.label = (item) => {
+        const texto = etiquetaBase(item);
+        const p = item.dataset.puntos[item.dataIndex];
+        return texto && p ? `${texto} (${I.entero(p.numerador)} de ${I.entero(p.total)})` : texto;
+      };
+      if (grafica) grafica.destroy();
+      grafica = new Chart(lienzo, { type: "line", data: { labels: fechas, datasets }, options: opciones,
+        plugins: [I.lineaGuia, I.etiquetasFinales] });
+      const r = ultimo(cuotaResidentes);
+      const a = ultimo(cuotaAfiliados);
+      lienzo.setAttribute("aria-label",
+        `Gráfica de líneas con el porcentaje de extranjeros entre los residentes (último dato ${I.porcentaje(r.valor)}) ` +
+        `y entre los afiliados a la Seguridad Social (último dato ${I.porcentaje(a.valor)}).`);
+    }
+    I.pintarRangos(document.getElementById("rangos-peso"), rangos, (r) => { rango = r; dibujar(); });
+    dibujar();
+
+    const r = ultimo(residentes.datos);
+    const a = ultimo(afiliados.datos);
+    const fuente = document.createDocumentFragment();
+    fuente.append("residentes: INE, ECP, ", I.enlace(residentes.fuente.url, `tabla ${residentes.fuente.tabla}`),
+      ` (extranjeros ${residentes.fuente.series.extranjeros} ÷ población total ${residentes.fuente.series.total}). Afiliados: `,
+      I.enlace(afiliados.fuente.url, "Seguridad Social"), " (afiliados extranjeros ÷ total de afiliados). División: cálculo propio.");
+    I.pintarFuente(document.getElementById("fuente-peso"), [
+      ["Fuente:", fuente],
+      ["Último dato:", `residentes, ${fechaReferencia(r.fecha, "dia_1")}${estadoTexto(r.estado)}: ` +
+        `${I.entero(r.valor)} ÷ ${I.entero(r.total)} = ${I.porcentaje(pct(r.valor, r.total))}; ` +
+        `afiliados, media de ${I.mesLargo(a.fecha)}: ${I.entero(a.valor)} ÷ ${I.entero(a.total)} = ${I.porcentaje(pct(a.valor, a.total))}`],
+      ["Publicación:", `INE ${I.fechaCorta(residentes.fecha_publicacion)}; Seguridad Social ${I.fechaCorta(afiliados.fecha_publicacion)}`],
+      ["Última actualización:", I.fechaCorta(I.masReciente([residentes.ultima_actualizacion, afiliados.ultima_actualizacion]))],
+    ]);
+    return dibujar;
+  }
+
+  // Bloque con un cociente: resultado grande y debajo numerador, denominador y fuente.
+  function bloqueCociente({ titulo, etiqueta, numerador, denominador, notas }) {
+    const bloque = document.createElement("div");
+    bloque.className = "cociente";
+    const h = document.createElement("h3");
+    h.textContent = titulo;
+    const cifra = document.createElement("div");
+    cifra.className = "cociente-cifra";
+    cifra.textContent = I.porcentaje(pct(numerador.valor, denominador.valor));
+    const tipo = document.createElement("span");
+    tipo.className = "etiqueta";
+    tipo.textContent = etiqueta;
+    cifra.append(" ", tipo);
+    const dl = document.createElement("dl");
+    dl.className = "cociente-partes";
+    for (const [nombre, parte] of [["Numerador", numerador], ["Denominador", denominador]]) {
+      const dt = document.createElement("dt");
+      dt.textContent = nombre;
+      const dd = document.createElement("dd");
+      const cantidad = document.createElement("strong");
+      cantidad.textContent = I.entero(parte.valor);
+      dd.append(cantidad, ` ${parte.que}`);
+      const detalle = document.createElement("div");
+      detalle.className = "cociente-detalle";
+      detalle.append(parte.fecha);
+      if (I.esNoDefinitivo(parte.estado)) detalle.append(" ", I.etiquetaEstado(parte.estado));
+      detalle.append(". ", parte.fuente);
+      dd.append(detalle);
+      dl.append(dt, dd);
+    }
+    bloque.append(h, cifra, dl);
+    for (const texto of notas) {
+      const p = document.createElement("p");
+      p.className = "nota";
+      p.append(...[].concat(texto));
+      bloque.append(p);
+    }
+    return bloque;
+  }
+
+  function negrita(texto) {
+    const b = document.createElement("strong");
+    b.textContent = texto;
+    return b;
+  }
+
+  function fuenteEnlace(prefijo, url, texto, sufijo) {
+    const f = document.createDocumentFragment();
+    f.append(prefijo, I.enlace(url, texto), sufijo || "");
+    return f;
+  }
+
+  function pintarCocientes(residentes, nacidos, afiliados) {
+    const caja = document.getElementById("cocientes");
+    caja.innerHTML = "";
+
+    // 1. Afiliados ÷ residentes extranjeros, en la fecha más reciente que tengan ambos
+    //    (residentes a día 1 del mes M y afiliados de media del mes M).
+    const mesesAfiliados = new Map(afiliados.datos.map((p) => [p.fecha, p]));
+    const comun = residentes.datos.filter((p) => mesesAfiliados.has(p.fecha)).pop();
+    if (comun) {
+      const a = mesesAfiliados.get(comun.fecha);
+      caja.append(bloqueCociente({
+        titulo: "Relación entre afiliados extranjeros y residentes extranjeros",
+        etiqueta: "Relación · cálculo propio",
+        numerador: {
+          valor: a.valor, que: "afiliaciones de extranjeros a la Seguridad Social",
+          fecha: `Media de ${I.mesLargo(a.fecha)}`, estado: null,
+          fuente: fuenteEnlace("", afiliados.fuente.url, "Seguridad Social", ""),
+        },
+        denominador: {
+          valor: comun.valor, que: "residentes de nacionalidad extranjera",
+          fecha: `A ${fechaReferencia(comun.fecha, "dia_1")}`, estado: comun.estado,
+          fuente: fuenteEnlace("INE, ECP, ", residentes.fuente.url, `tabla ${residentes.fuente.tabla}`,
+            ` (serie ${residentes.fuente.series.extranjeros})`),
+        },
+        notas: [
+          [negrita("Afiliados ≠ personas."),
+            " Es una relación entre dos fuentes distintas, no una tasa: no dice qué parte de los extranjeros trabaja. " +
+            "El numerador cuenta afiliaciones (una persona con dos empleos cuenta dos veces); el denominador cuenta " +
+            "personas de todas las edades, trabajen o no. El filtro «Incluir nacionalizados» no se aplica: la afiliación " +
+            "solo existe por nacionalidad."],
+        ],
+      }));
+    }
+
+    // 2. Españoles nacidos en el extranjero ÷ nacidos en el extranjero.
+    const n = ultimo(nacidos.datos);
+    const fuenteNacidos = (serie) => fuenteEnlace("INE, ECP, ", nacidos.fuente.url, `tabla ${nacidos.fuente.tabla}`, ` (serie ${serie})`);
+    caja.append(bloqueCociente({
+      titulo: "Con nacionalidad española entre los nacidos en el extranjero",
+      etiqueta: "Porcentaje · cálculo propio",
+      numerador: {
+        valor: n.espanoles_nacidos_extranjero, que: "españoles nacidos en el extranjero (incluye nacionalizados)",
+        fecha: `A ${fechaReferencia(n.fecha, "dia_1")}`, estado: n.estado,
+        fuente: fuenteNacidos(nacidos.fuente.series.espanoles_nacidos_extranjero),
+      },
+      denominador: {
+        valor: n.nacidos_extranjero, que: "residentes nacidos en el extranjero",
+        fecha: `A ${fechaReferencia(n.fecha, "dia_1")}`, estado: n.estado,
+        fuente: fuenteNacidos(nacidos.fuente.series.nacidos_extranjero),
+      },
+      notas: [
+        "El numerador es una cifra oficial del INE, pero no son solo personas nacionalizadas: incluye también a " +
+        "españoles de nacimiento que nacieron fuera (por ejemplo, hijos de emigrantes españoles). El INE no publica " +
+        "una serie de nacionalizados residentes.",
+      ],
+    }));
+
+    // 3. Pendiente: tasa de afiliación de la población extranjera de 16 a 64 años.
+    const pendiente = document.createElement("div");
+    pendiente.className = "cociente pendiente";
+    pendiente.innerHTML = "<h3>Tasa de afiliación (16 a 64 años)</h3>" +
+      '<div class="cociente-cifra"><span class="etiqueta">Pendiente</span></div>' +
+      '<p class="nota">Sería afiliados extranjeros ÷ residentes extranjeros de 16 a 64 años. El INE sí publica ' +
+      "la población por edad, pero la Seguridad Social solo publica la edad de los afiliados extranjeros en tres " +
+      "tramos (menos de 34 años, de 35 a 54 y 55 o más), que no permiten separar a los mayores de 64. " +
+      "Por eso no se calcula.</p>";
+    caja.append(pendiente);
+  }
+
+  // ---- 6. Filtro «Incluir nacionalizados» ----
+  function pintarDefinicionNacidos(nacidos) {
+    const n = ultimo(nacidos.datos);
+    document.getElementById("dato-definicion-nacidos").textContent =
+      `A ${fechaReferencia(n.fecha, "dia_1")}${estadoTexto(n.estado)}: ${I.entero(n.nacidos_extranjero)} personas, ` +
+      `de las que ${I.entero(n.espanoles_nacidos_extranjero)} tienen nacionalidad española.`;
+  }
+
   // ---- Arranque ----
   async function iniciar() {
     try {
-      const [residentes, nacionalidades, afiliados] = await Promise.all([
+      const [residentes, nacidos, nacionalidades, afiliados] = await Promise.all([
         I.cargarJSON("data/inmigracion_residentes.json"),
+        I.cargarJSON("data/inmigracion_nacidos_extranjero.json"),
         I.cargarJSON("data/inmigracion_residentes_nacionalidades.json"),
         I.cargarJSON("data/inmigracion_afiliados.json"),
       ]);
-      pintarTarjetas(residentes, afiliados);
+      const vistas = crearVistas(residentes, nacidos);
+      const filtro = document.getElementById("filtro-residentes");
+      const vistaActual = () => (filtro.checked ? vistas.nacimiento : vistas.nacionalidad);
+
+      pintarDefinicionNacidos(nacidos);
+      pintarTarjetas(vistaActual(), afiliados);
       tablaAfiliados(afiliados);
-      tablaResidentes(residentes);
+      tablaResidentes(vistaActual());
+      pintarCocientes(residentes, nacidos, afiliados);
+      const redibujarEvolucion = graficaEvolucion(vistaActual, afiliados);
       const redibujos = [
-        graficaEvolucion(residentes, afiliados),
+        redibujarEvolucion,
         barrasResidentes(nacionalidades),
         barrasAfiliados(afiliados),
+        graficaPeso(residentes, afiliados),
       ];
+
+      function aplicarFiltro() {
+        const vista = vistaActual();
+        document.getElementById("filtro-residentes-estado").textContent =
+          filtro.checked ? "Ahora: nacidos en el extranjero" : "Ahora: nacionalidad extranjera";
+        pintarTarjetas(vista, afiliados);
+        tablaResidentes(vista);
+        redibujarEvolucion();
+      }
+      filtro.addEventListener("change", aplicarFiltro);
+      aplicarFiltro();
       I.alCambiarTema(() => redibujos.forEach((f) => f()));
       let estrechoAntes = anchoEstrecho();
       window.addEventListener("resize", () => {

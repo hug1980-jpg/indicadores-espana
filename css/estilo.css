@@ -140,3 +140,33 @@ a.apartado:hover { border-color: var(--acento); }
 .dos-columnas h3 { margin-top: 4px; }
 
 .pie { border-top: 1px solid var(--borde); color: var(--texto-2); font-size: 0.85rem; padding-block: 18px; }
+
+/* Definiciones y filtro de población (Inmigración) */
+.filtros { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.filtro-nombre { font-weight: 600; min-width: 80px; }
+.filtro-estado { font-size: 0.86rem; color: var(--texto-2); }
+.interruptor { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; padding: 5px 12px; border: 1px solid var(--borde); border-radius: 8px; }
+.interruptor input { width: 18px; height: 18px; margin: 0; accent-color: var(--acento); cursor: inherit; }
+.filtro.desactivado .interruptor { cursor: not-allowed; opacity: 0.55; }
+.lista-definiciones { margin: 0; max-width: 80ch; }
+.lista-definiciones dt { font-weight: 600; margin-top: 10px; }
+.lista-definiciones dd { margin: 2px 0 0; color: var(--texto-2); font-size: 0.93rem; }
+.lista-definiciones dd span { color: var(--texto); }
+.aparte { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--borde); }
+.aparte h3 { font-size: 1rem; margin: 0 0 6px; }
+.aparte p { margin: 0; max-width: 80ch; font-size: 0.93rem; color: var(--texto-2); }
+.cifra-definicion { font-size: 0.86rem; color: var(--texto-2); margin: -2px 0 8px; max-width: 34ch; }
+
+/* Cocientes con numerador y denominador */
+.cocientes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.cociente { border: 1px solid var(--borde); border-radius: 8px; padding: 14px 16px; }
+.cociente h3 { font-size: 0.98rem; margin: 0 0 8px; }
+.cociente-cifra { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cociente-cifra .etiqueta { vertical-align: middle; font-size: 0.75rem; }
+.cociente-partes { margin: 12px 0 0; font-size: 0.9rem; }
+.cociente-partes dt { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--texto-2); margin-top: 8px; }
+.cociente-partes dd { margin: 2px 0 0; }
+.cociente-partes strong { font-variant-numeric: tabular-nums; }
+.cociente-detalle { font-size: 0.84rem; color: var(--texto-2); }
+.cociente.pendiente { background: var(--fondo); }
