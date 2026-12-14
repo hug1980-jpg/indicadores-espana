@@ -1,0 +1,52 @@
+# Actualización automática de los datos.
+#
+# Cada lunes por la mañana GitHub ejecuta los scripts de descarga. Si hay
+# datos nuevos, guarda los JSON en el repositorio y GitHub Pages vuelve a
+# publicar la web sola. También se puede lanzar a mano desde la pestaña
+# "Actions" > "Actualizar datos" > "Run workflow".
+
+name: Actualizar datos
+
+on:
+  schedule:
+    # Lunes a las 06:17 UTC (07:17 en invierno / 08:17 en verano, hora peninsular).
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # necesario para poder guardar los JSON actualizados
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Descargar IPC (INE)
+        id: ipc
+        continue-on-error: true   # si falla, seguimos para guardar el registro de errores
+        run: python3 scripts/descargar_ipc.py
+
+      - name: Guardar cambios (datos nuevos o registro de errores)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No hay cambios que guardar."
+          else
+            git commit -m "Actualizar datos ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      - name: Avisar si alguna descarga ha fallado
+        if: steps.ipc.outcome == 'failure'
+        run: |
+          echo "::error::Ha fallado la descarga del IPC. Se ha conservado el último JSON válido. Revisa data/errores.log."
+          exit 1

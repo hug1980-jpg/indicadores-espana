@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPC · Indicadores oficiales de España</title>
+  <meta name="description" content="Variación anual del Índice de Precios de Consumo (IPC) en España. Datos oficiales del INE.">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="vendor/chart-4.6.3.umd.min.js" defer></script>
+  <script src="js/indicador.js" defer></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="index.html">Indicadores oficiales de España</a>
+      <nav aria-label="Apartados">
+        <ul class="menu">
+          <li><span>Inmigración <small>(próximamente)</small></span></li>
+          <li><span>Empleo <small>(próximamente)</small></span></li>
+          <li><span>Delincuencia <small>(próximamente)</small></span></li>
+          <li><a href="ipc.html" aria-current="page">IPC</a></li>
+          <li><span>PIB <small>(próximamente)</small></span></li>
+          <li><span>Vivienda <small>(próximamente)</small></span></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor" data-json="data/ipc.json">
+    <h1>IPC: variación anual</h1>
+    <p class="entradilla">
+      Cuánto han subido (o bajado) los precios de consumo respecto al mismo mes del año anterior.
+      Índice general, conjunto de España.
+    </p>
+
+    <section class="tarjeta" aria-label="Último dato">
+      <div class="destacado" id="destacado">Cargando datos…</div>
+    </section>
+
+    <section class="tarjeta">
+      <div class="cabecera-grafica">
+        <h2>Evolución mensual</h2>
+        <div class="rangos" id="rangos" role="group" aria-label="Periodo de la gráfica"></div>
+      </div>
+      <div class="lienzo">
+        <canvas id="grafica" role="img" aria-label="Gráfica de la variación anual del IPC"></canvas>
+      </div>
+      <dl class="fuente" id="fuente"></dl>
+      <p class="nota">
+        Un dato marcado como <span class="etiqueta avance">Avance</span> es la estimación adelantada
+        que publica el INE a final de mes. En la gráfica se ve con un punto hueco y un tramo
+        discontinuo. El INE lo sustituye por el dato definitivo unas dos semanas después.
+      </p>
+    </section>
+
+    <section class="tarjeta">
+      <h2 id="titulo-tabla">Últimos meses</h2>
+      <div class="tabla-scroll">
+        <table id="tabla">
+          <thead>
+            <tr><th scope="col">Mes</th><th scope="col" class="num">Variación anual</th><th scope="col">Estado</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota"><a href="data/ipc.json">Descargar todos los datos (JSON)</a></p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      Datos oficiales descargados automáticamente de sus fuentes. Esta web no elabora estimaciones propias.
+    </div>
+  </footer>
+</body>
+</html>

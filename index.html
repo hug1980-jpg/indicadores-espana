@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indicadores oficiales de España</title>
+  <meta name="description" content="Indicadores de España con datos oficiales actualizados automáticamente: inmigración, empleo, delincuencia, IPC, PIB y vivienda.">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="index.html">Indicadores oficiales de España</a>
+      <nav aria-label="Apartados">
+        <ul class="menu">
+          <li><span>Inmigración <small>(próximamente)</small></span></li>
+          <li><span>Empleo <small>(próximamente)</small></span></li>
+          <li><span>Delincuencia <small>(próximamente)</small></span></li>
+          <li><a href="ipc.html">IPC</a></li>
+          <li><span>PIB <small>(próximamente)</small></span></li>
+          <li><span>Vivienda <small>(próximamente)</small></span></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <h1>Indicadores oficiales de España</h1>
+    <p class="entradilla">
+      Datos publicados por organismos oficiales (INE, ministerios y Banco de España),
+      descargados y actualizados automáticamente cada semana.
+    </p>
+
+    <div class="rejilla">
+      <div class="apartado pendiente"><h2>Inmigración</h2><p>Próximamente</p></div>
+      <div class="apartado pendiente"><h2>Empleo</h2><p>Próximamente</p></div>
+      <div class="apartado pendiente"><h2>Delincuencia</h2><p>Próximamente</p></div>
+      <a class="apartado" href="ipc.html" id="tarjeta-ipc">
+        <h2>IPC</h2>
+        <p>Variación anual de los precios de consumo · INE</p>
+        <div class="cifra" data-json="data/ipc.json"></div>
+      </a>
+      <div class="apartado pendiente"><h2>PIB</h2><p>Próximamente</p></div>
+      <div class="apartado pendiente"><h2>Vivienda</h2><p>Próximamente</p></div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      Datos oficiales descargados automáticamente de sus fuentes. Esta web no elabora estimaciones propias.
+    </div>
+  </footer>
+
+  <script>
+    // Muestra el último valor de cada indicador disponible en su tarjeta.
+    const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    document.querySelectorAll(".apartado .cifra[data-json]").forEach(async (caja) => {
+      try {
+        const json = await (await fetch(caja.dataset.json, { cache: "no-cache" })).json();
+        const p = json.datos[json.datos.length - 1];
+        const [a, m] = p.fecha.split("-");
+        const valor = p.valor.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const estado = p.estado !== "Definitivo" ? ` · ${p.estado.toLowerCase()}` : "";
+        caja.textContent = `${valor} ${json.unidad}`;
+        const detalle = document.createElement("p");
+        detalle.textContent = `${MESES[Number(m) - 1]} ${a}${estado}`;
+        caja.after(detalle);
+      } catch (error) {
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
