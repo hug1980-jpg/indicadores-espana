@@ -1,6 +1,6 @@
 {
  "indicador": "IPC: variación anual del índice general",
- "descripcion": "Tasa de variación anual del Índice de Precios de Consumo (IPC), índice general, conjunto nacional. Base 2025.",
+ "descripcion": "Tasa de variación anual del Índice de Precios de Consumo (IPC), índice general. Conjunto nacional. Base 2025.",
  "unidad": "%",
  "frecuencia": "mensual",
  "fuente": {

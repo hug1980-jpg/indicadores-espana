@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IPC · Indicadores oficiales de España</title>
-  <meta name="description" content="Variación anual del Índice de Precios de Consumo (IPC) en España. Datos oficiales del INE.">
+  <meta name="description" content="Variación anual del IPC en España: general, subyacente y por grupos de gasto. Datos oficiales del INE.">
   <link rel="stylesheet" href="css/estilo.css">
   <script src="vendor/chart-4.6.3.umd.min.js" defer></script>
-  <script src="js/indicador.js" defer></script>
+  <script src="js/comun.js" defer></script>
+  <script src="js/ipc.js" defer></script>
 </head>
 <body>
   <header class="cabecera">
@@ -26,26 +27,33 @@
     </div>
   </header>
 
-  <main class="contenedor" data-json="data/ipc.json">
+  <main class="contenedor">
     <h1>IPC: variación anual</h1>
     <p class="entradilla">
-      Cuánto han subido (o bajado) los precios de consumo respecto al mismo mes del año anterior.
-      Índice general, conjunto de España.
+      Cuánto han subido (o bajado) los precios de consumo respecto al mismo mes del año anterior,
+      en el conjunto de España.
     </p>
 
-    <section class="tarjeta" aria-label="Último dato">
+    <section class="tarjeta" aria-label="Últimos datos">
       <div class="destacado" id="destacado">Cargando datos…</div>
+      <p class="nota">
+        La <strong>inflación subyacente</strong> excluye los alimentos no elaborados y los productos energéticos,
+        que son los precios que más suben y bajan de un mes a otro. Sirve para ver la tendencia de fondo.
+      </p>
     </section>
 
     <section class="tarjeta">
       <div class="cabecera-grafica">
-        <h2>Evolución mensual</h2>
-        <div class="rangos" id="rangos" role="group" aria-label="Periodo de la gráfica"></div>
+        <h2>General y subyacente</h2>
+        <div class="rangos" id="rangos-principal" role="group" aria-label="Periodo de la gráfica"></div>
       </div>
       <div class="lienzo">
-        <canvas id="grafica" role="img" aria-label="Gráfica de la variación anual del IPC"></canvas>
+        <canvas id="grafica-principal" role="img" aria-label="Gráfica de la variación anual del IPC general y subyacente"></canvas>
       </div>
-      <dl class="fuente" id="fuente"></dl>
+      <dl class="fuente" id="fuente-principal"></dl>
+      <p class="nota" id="nota-subyacente" hidden>
+        El INE publica la serie de inflación subyacente desde enero de 2002; antes de esa fecha solo se muestra el IPC general.
+      </p>
       <p class="nota">
         Un dato marcado como <span class="etiqueta avance">Avance</span> es la estimación adelantada
         que publica el INE a final de mes. En la gráfica se ve con un punto hueco y un tramo
@@ -54,16 +62,56 @@
     </section>
 
     <section class="tarjeta">
+      <h2 id="titulo-grupos">Por grupos de gasto</h2>
+      <p class="nota nota-arriba">
+        Ordenados de mayor a menor subida. La línea discontinua marca el IPC general del mismo mes.
+        Los datos por grupos llegan un mes después que el avance del IPC general.
+      </p>
+      <div class="lienzo" id="contenedor-grupos">
+        <canvas id="grafica-grupos" role="img" aria-label="Gráfica de barras del IPC por grupos de gasto"></canvas>
+      </div>
+      <dl class="fuente" id="fuente-grupos"></dl>
+      <p class="nota">
+        El grupo «Vivienda, agua, electricidad, gas y otros combustibles» recoge gastos de la vivienda
+        (alquiler, suministros, mantenimiento), no el precio de compra de viviendas.
+      </p>
+    </section>
+
+    <section class="tarjeta">
+      <div class="cabecera-grafica">
+        <h2>Evolución de un grupo</h2>
+        <div class="rangos" id="rangos-grupo" role="group" aria-label="Periodo de la gráfica"></div>
+      </div>
+      <label class="selector" for="selector-grupo">
+        Grupo:
+        <select id="selector-grupo"></select>
+      </label>
+      <div class="lienzo">
+        <canvas id="grafica-grupo" role="img" aria-label="Gráfica de la variación anual de un grupo del IPC"></canvas>
+      </div>
+      <dl class="fuente" id="fuente-grupo"></dl>
+    </section>
+
+    <section class="tarjeta">
       <h2 id="titulo-tabla">Últimos meses</h2>
       <div class="tabla-scroll">
         <table id="tabla">
           <thead>
-            <tr><th scope="col">Mes</th><th scope="col" class="num">Variación anual</th><th scope="col">Estado</th></tr>
+            <tr>
+              <th scope="col">Mes</th>
+              <th scope="col" class="num">IPC general</th>
+              <th scope="col" class="num">IPC subyacente</th>
+            </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
-      <p class="nota"><a href="data/ipc.json">Descargar todos los datos (JSON)</a></p>
+      <p class="nota">
+        Descargar los datos completos (JSON):
+        <a href="data/ipc.json">general</a> ·
+        <a href="data/ipc_subyacente.json">subyacente</a> ·
+        <a href="data/ipc_grupos.json">grupos</a>
+      </p>
     </section>
   </main>
 

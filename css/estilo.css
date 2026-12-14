@@ -11,6 +11,8 @@
   --texto-2: #5f5f5c;
   --acento: #1f6fc9;
   --serie-1: #257de0;
+  --serie-2: #f47230;
+  --serie-3: #00b894;
   --aviso-fondo: #fff6e0;
   --aviso-borde: #f2c14e;
   --ancho: 1040px;
@@ -29,6 +31,8 @@
     --texto-2: #a3a3a3;
     --acento: #6aa9f2;
     --serie-1: #338ced;
+    --serie-2: #e76624;
+    --serie-3: #00a888;
     --aviso-fondo: #2b2414;
     --aviso-borde: #8a6a1c;
   }
@@ -67,9 +71,16 @@ h2 { font-size: 1.15rem; margin: 0 0 12px; }
 .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
 
 /* Cifra destacada */
-.destacado { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.destacado { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 28px; }
 .destacado .cifra { font-size: 2.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .destacado .contexto { color: var(--texto-2); }
+.destacado .cifra-bloque { min-width: 220px; }
+.destacado .cifra-bloque + .cifra-bloque { padding-left: 28px; border-left: 1px solid var(--borde); }
+.cifra-titulo { font-weight: 600; margin-bottom: 6px; }
+.destacado .cifra-bloque .contexto { margin-top: 6px; font-size: 0.92rem; }
+@media (max-width: 560px) {
+  .destacado .cifra-bloque + .cifra-bloque { padding-left: 0; border-left: 0; padding-top: 14px; border-top: 1px solid var(--borde); width: 100%; }
+}
 
 .etiqueta { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--borde); color: var(--texto-2); }
 .etiqueta.avance, .etiqueta.provisional { background: var(--aviso-fondo); border-color: var(--aviso-borde); color: var(--texto); }
@@ -87,6 +98,9 @@ h2 { font-size: 1.15rem; margin: 0 0 12px; }
 .fuente dt { display: inline; font-weight: 600; }
 .fuente dd { display: inline; margin: 0 14px 0 4px; }
 .nota { font-size: 0.86rem; color: var(--texto-2); margin: 8px 0 0; }
+.nota-arriba { margin: -4px 0 12px; }
+.selector { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.93rem; max-width: 100%; }
+.selector select { flex: 0 1 auto; min-width: 0; width: 100%; max-width: 520px; font: inherit; padding: 6px 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--superficie); color: var(--texto); text-overflow: ellipsis; }
 
 /* Tabla */
 table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }

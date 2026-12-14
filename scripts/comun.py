@@ -149,8 +149,16 @@ def guardar_indicador(ruta, nuevo, anterior):
     def sin_fecha(d):
         return {k: v for k, v in (d or {}).items() if k != "ultima_actualizacion"}
 
+    def solo_datos(d):
+        return {k: v for k, v in (d or {}).items() if k in ("datos", "series")}
+
     if anterior and sin_fecha(anterior) == sin_fecha(nuevo):
         return False
-    nuevo["ultima_actualizacion"] = ahora_utc()
+    if anterior and anterior.get("ultima_actualizacion") and solo_datos(anterior) == solo_datos(nuevo):
+        # Solo han cambiado textos descriptivos: se guardan, pero la fecha de
+        # actualización no se mueve, porque los datos son los mismos.
+        nuevo["ultima_actualizacion"] = anterior["ultima_actualizacion"]
+    else:
+        nuevo["ultima_actualizacion"] = ahora_utc()
     escribir_json_seguro(ruta, nuevo)
     return True
